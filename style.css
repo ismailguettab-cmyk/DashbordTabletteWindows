@@ -21,7 +21,7 @@ main { display: block; } /* Internet Explorer ne connaît pas <main> */
 body {
   background: #000;
   color: #f2f5f9;
-  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Outfit", "Segoe UI", system-ui, sans-serif;
   font-size: 3.4vh;
   line-height: 1.25;
   -webkit-user-select: none;
@@ -76,26 +76,25 @@ body {
 /* ---------- 2. L'heure | la météo du moment ---------- */
 
 .hero {
-  -ms-flex: 1;
-  flex: 1;
-  min-height: 0;
+  height: 47vh;
   display: -ms-flexbox;
   display: flex;
   -ms-flex-align: center;
   align-items: center;
+  -ms-flex-pack: center;
+  justify-content: center; /* l'heure et la météo, centrées ensemble */
 }
 
 .heure {
   -ms-flex: none;
   flex: none;
-  font-family: "Segoe UI Light", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Outfit", "Segoe UI Light", "Segoe UI", system-ui, sans-serif;
   font-size: 30vh;
-  font-weight: 300;
+  font-weight: 200;
   line-height: .8;
   letter-spacing: -.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  margin-left: -1.2vh; /* aligne optiquement le 1er chiffre sur la marge */
 }
 .chiffre { display: inline-block; }
 .chiffre.tic { animation: tic .6s cubic-bezier(.2, .8, .2, 1); }
@@ -114,9 +113,8 @@ body {
 }
 
 .meteo {
-  -ms-flex: 1;
-  flex: 1;
-  min-width: 0;
+  -ms-flex: none;
+  flex: none;
   display: -ms-flexbox;
   display: flex;
   -ms-flex-align: center;
@@ -125,9 +123,9 @@ body {
 .meteo-icone { -ms-flex: none; flex: none; width: 19vh; height: 19vh; margin-right: 2.4vw; }
 .meteo-texte { min-width: 0; }
 .meteo-temp {
-  font-family: "Segoe UI Light", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-family: "Outfit", "Segoe UI Light", "Segoe UI", system-ui, sans-serif;
   font-size: 21vh;
-  font-weight: 300;
+  font-weight: 200;
   line-height: .8;
   letter-spacing: -.05em;
   white-space: nowrap;
@@ -176,7 +174,7 @@ body {
   position: relative;
   overflow: hidden; /* ses animations restent chez elle */
   height: 15vh;
-  margin-top: 3vh;
+  margin-top: auto;
 }
 .fondu {
   height: 100%;
