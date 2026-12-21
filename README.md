@@ -11,7 +11,7 @@ Un écran épuré, en paysage, lisible de loin :
 - **L'actualité** de franceinfo et du Monde : la photo de l'article, un badge coloré pour la source, le titre en grand, et une barre qui montre où on en est dans la série. Un nouveau titre glisse toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
 - **Les 5 prochains jours** : ciel, température max et min.
 
-Deux apparences au choix : **design** (bleu nuit, ardoise et gris) et **sombre** (noir, la plus économe). Un **double appui** sur l'écran passe de l'une à l'autre ; le choix est retenu. Le mode nuit repasse toujours en noir.
+Deux apparences au choix : **design** (bleu clair et lumineux) et **sombre** (noir, la plus économe). Un **double appui** sur l'écran passe de l'une à l'autre ; le choix est retenu. Le mode nuit repasse toujours en noir.
 
 La page se recharge aussi entièrement toute seule toutes les 60 minutes (réglable), sauf la nuit.
 
