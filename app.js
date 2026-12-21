@@ -309,7 +309,7 @@
 
     // Ligne d'info : ville, ressenti, et pluie à venir dans les 6 h s'il ne pleut pas déjà
     var ligne = $("meteo-info");
-    ligne.textContent = m.lieu.nom + " · ressenti " + Math.round(m.ressenti) + "°";
+    ligne.textContent = " · ressenti " + Math.round(m.ressenti) + "° · " + m.lieu.nom;
     if (m.pluie && !/bruine|pluie|orage|neige/.test(m.cat)) ligne.appendChild(el("span", "pluie", " · " + m.pluie));
 
     var jz = $("jours");
@@ -318,15 +318,21 @@
       var j = m.jours[q], p = j.date.split("-");
       var date = new Date(+p[0], +p[1] - 1, +p[2], 12);
       var nom = q === 0 ? "Aujourd'hui" : q === 1 ? "Demain" : majuscule(dateFr(date, { weekday: "long" }));
-      var col = el("div", "jour");
-      col.appendChild(el("div", "n", nom));
+      // Une ligne par jour : nom, ciel, puis max (flèche montante) et min (flèche descendante)
+      var ligneJour = el("div", "jour");
+      ligneJour.appendChild(el("div", "n", nom));
       var icj = el("div", "ic");
       icj.innerHTML = icone(j.cat || "couvert", true);
-      col.appendChild(icj);
-      var t = el("div", "t", Math.round(j.max) + "° ");
-      t.appendChild(el("span", null, Math.round(j.min) + "°"));
-      col.appendChild(t);
-      jz.appendChild(col);
+      ligneJour.appendChild(icj);
+      var mx = el("div", "mx");
+      mx.appendChild(el("span", "fleche", "▲"));
+      mx.appendChild(document.createTextNode(Math.round(j.max) + "°"));
+      ligneJour.appendChild(mx);
+      var mn = el("div", "mn");
+      mn.appendChild(el("span", "fleche", "▼"));
+      mn.appendChild(document.createTextNode(Math.round(j.min) + "°"));
+      ligneJour.appendChild(mn);
+      jz.appendChild(ligneJour);
     }
   }
 

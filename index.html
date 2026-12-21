@@ -11,40 +11,41 @@
 <div class="fond" id="fond" aria-hidden="true"></div>
 <main class="ecran">
 
-  <header class="haut">
-    <div class="temps">
+  <!-- Colonne de gauche : l'heure et la météo du moment sur une ligne, puis les prochains jours -->
+  <section class="gauche">
+    <div class="haut">
       <div class="heure" id="heure"></div>
-      <div class="date" id="date"></div>
-    </div>
-    <div class="meteo">
-      <div class="ic meteo-icone" id="meteo-icone"></div>
-      <div>
+      <div class="meteo">
+        <div class="ic meteo-icone" id="meteo-icone"></div>
         <div class="meteo-temp" id="meteo-temp">--°</div>
-        <div class="meteo-desc" id="meteo-desc">Chargement…</div>
       </div>
     </div>
-  </header>
+    <div class="date" id="date"></div>
+    <div class="meteo-ligne">
+      <span class="meteo-desc" id="meteo-desc">Chargement…</span><span class="meteo-info" id="meteo-info"></span>
+    </div>
 
-  <div class="meteo-info" id="meteo-info"></div>
+    <div class="jours">
+      <div class="jours-entete"><span class="mx">max</span><span class="mn">min</span></div>
+      <div id="jours"></div>
+    </div>
+  </section>
 
+  <!-- Colonne de droite : l'actualité, photo en grand -->
   <section class="actu">
     <div class="fondu" id="actu-zone">
       <div class="actu-visuel" id="actu-visuel">
         <div class="actu-mono" id="actu-mono"></div>
         <div class="actu-image" id="actu-image"></div>
       </div>
-      <div class="actu-texte">
-        <div class="actu-meta">
-          <span class="pastille" id="actu-source">Actualités</span>
-          <span class="actu-quand" id="actu-quand"></span>
-        </div>
-        <h1 class="actu-titre" id="actu-titre">Chargement des actualités…</h1>
+      <div class="actu-meta">
+        <span class="pastille" id="actu-source">Actualités</span>
+        <span class="actu-quand" id="actu-quand"></span>
       </div>
+      <h1 class="actu-titre" id="actu-titre">Chargement des actualités…</h1>
     </div>
     <div class="actu-segments" id="actu-segments"></div>
   </section>
-
-  <footer class="jours" id="jours"></footer>
 
   <div class="statut" id="statut"></div>
 </main>
