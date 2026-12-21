@@ -1,2 +1,66 @@
 # DashbordTabletteWindows
-Dashboard pour tablette Windows
+
+Une page web qui transforme une vieille tablette Windows en panneau d'affichage. Elle tient dans quatre fichiers, n'a besoin d'aucune installation ni d'aucune clé d'API, et elle est pensée pour économiser la batterie.
+
+## Ce qui s'affiche
+
+Un écran épuré, en paysage, lisible de loin :
+
+- **L'heure** en très grand, avec la date. Les chiffres s'animent quand ils changent.
+- **La météo de Lyon** : température, ciel, ressenti, et « pluie vers 15 h » s'il va pleuvoir dans les 6 heures.
+- **L'actualité** de franceinfo et du Monde : la photo de l'article, un badge coloré pour la source, le titre en grand, et une barre qui montre où on en est dans la série. Un nouveau titre glisse toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
+- **Les 5 prochains jours** : ciel, température max et min.
+
+Deux apparences au choix : **design** (vert sauge, crème et terracotta, pensée pour un salon) et **sombre** (noir, la plus économe). Un **double appui** sur l'écran passe de l'une à l'autre ; le choix est retenu. Le mode nuit repasse toujours en noir.
+
+La page se recharge aussi entièrement toute seule toutes les 60 minutes (réglable), sauf la nuit.
+
+## Ce qui économise la batterie
+
+- Une seule minuterie par minute fait tout tourner : pas de secondes affichées, pas de calcul inutile.
+- Les animations se jouent seulement quand quelque chose change, puis tout redevient immobile.
+- Rien ne se télécharge quand la page est cachée ou la nuit.
+- **Mode nuit** (23 h à 6 h par défaut) : seule l'heure reste, très atténuée, et Windows peut éteindre l'écran. Un appui sur l'écran fait tout réapparaître 30 secondes.
+- La page garde les dernières données : si le Wi-Fi coupe, elle continue d'afficher quelque chose (un point rouge « hors ligne » apparaît en bas à droite).
+- Polices de Windows, icônes dessinées en code : rien de lourd à charger.
+
+## Installer sur la tablette
+
+1. Copiez le dossier sur la tablette (clé USB, ou `git clone` si Git y est installé).
+2. Ouvrez `index.html` avec **Microsoft Edge** ou **Google Chrome**.
+3. Touchez l'écran une fois : la page passe en plein écran.
+
+### Mode kiosque (recommandé)
+
+Edge peut ouvrir la page en plein écran, sans barre ni onglets. Remplacez le chemin par celui du dossier sur la tablette :
+
+```powershell
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "file:///C:/DashbordTabletteWindows/index.html" --edge-kiosk-type=fullscreen --no-first-run
+```
+
+Pour quitter le mode kiosque : **Alt + F4**.
+
+### Lancement automatique au démarrage
+
+1. Appuyez sur **Windows + R**, tapez `shell:startup`, puis Entrée.
+2. Dans le dossier qui s'ouvre, faites un clic droit → **Nouveau** → **Raccourci**.
+3. Collez la commande du mode kiosque ci-dessus (sans le `&` du début), puis validez.
+
+### Réglages Windows conseillés
+
+- **Luminosité** : la baisser est ce qui économise le plus. 30 à 50 % suffisent en intérieur.
+- **Mise en veille de l'écran** : la page empêche l'écran de s'éteindre en journée et le laisse s'éteindre la nuit. Réglez la mise en veille de l'écran sur 5 à 10 minutes dans **Paramètres → Système → Alimentation**.
+- **Batterie** : si la tablette reste branchée en permanence, activez si possible la limite de charge (souvent à 80 %) dans l'utilitaire du fabricant. La batterie s'usera beaucoup moins vite.
+
+## Personnaliser
+
+Tout se règle dans [config.js](config.js) : ville (Lyon par défaut), flux d'actualité et leur couleur, rythme du rechargement automatique (`rechargementAuto`, en minutes), rythmes de mise à jour, heures du mode nuit.
+
+On peut aussi changer de ville sans toucher au fichier, en ajoutant `?ville=Paris` à l'adresse de la page.
+
+## Sources de données
+
+Toutes gratuites et sans inscription :
+
+- Météo et position de la ville : [Open-Meteo](https://open-meteo.com)
+- Actualités : les flux RSS configurés, lus via [rss2json](https://rss2json.com) (secours : [allorigins](https://allorigins.win))

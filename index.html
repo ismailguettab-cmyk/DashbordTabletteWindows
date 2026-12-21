@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Tableau de bord</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="ecran">
+
+  <header class="haut">
+    <div class="temps">
+      <div class="heure" id="heure"></div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="meteo">
+      <div class="ic meteo-icone" id="meteo-icone"></div>
+      <div>
+        <div class="meteo-temp" id="meteo-temp">--°</div>
+        <div class="meteo-desc" id="meteo-desc">Chargement…</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="meteo-info" id="meteo-info"></div>
+
+  <section class="actu">
+    <div class="fondu" id="actu-zone">
+      <div class="actu-visuel" id="actu-visuel">
+        <div class="actu-mono" id="actu-mono"></div>
+        <img class="actu-image" id="actu-image" alt="" hidden>
+      </div>
+      <div class="actu-texte">
+        <div class="actu-meta">
+          <span class="pastille" id="actu-source">Actualités</span>
+          <span class="actu-quand" id="actu-quand"></span>
+        </div>
+        <h1 class="actu-titre" id="actu-titre">Chargement des actualités…</h1>
+      </div>
+    </div>
+    <div class="actu-segments" id="actu-segments"></div>
+  </section>
+
+  <footer class="jours" id="jours"></footer>
+
+  <div class="statut" id="statut"></div>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
