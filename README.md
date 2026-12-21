@@ -26,16 +26,16 @@ La page se recharge aussi entièrement toute seule toutes les 60 minutes (régla
 
 ## Installer sur la tablette
 
-1. Copiez le dossier sur la tablette (clé USB, ou `git clone` si Git y est installé).
-2. Ouvrez `index.html` avec **Microsoft Edge** ou **Google Chrome**.
-3. Touchez l'écran une fois : la page passe en plein écran.
+Le plus simple : ouvrez **https://ismailguettab-cmyk.github.io/DashbordTabletteWindows/** dans **Microsoft Edge** ou **Google Chrome**, puis touchez l'écran une fois pour passer en plein écran. Chaque modification envoyée sur GitHub arrive toute seule sur la tablette au rechargement suivant.
+
+Sans Internet pour la page elle-même, on peut aussi copier le dossier sur la tablette et ouvrir `index.html`.
 
 ### Mode kiosque (recommandé)
 
-Edge peut ouvrir la page en plein écran, sans barre ni onglets. Remplacez le chemin par celui du dossier sur la tablette :
+Edge peut ouvrir la page en plein écran, sans barre ni onglets :
 
 ```powershell
-& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "file:///C:/DashbordTabletteWindows/index.html" --edge-kiosk-type=fullscreen --no-first-run
+& "C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe" --kiosk "https://ismailguettab-cmyk.github.io/DashbordTabletteWindows/" --edge-kiosk-type=fullscreen --no-first-run
 ```
 
 Pour quitter le mode kiosque : **Alt + F4**.
