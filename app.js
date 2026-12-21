@@ -14,7 +14,7 @@
   }
   if (parametre("ville")) { C.ville = parametre("ville"); C.latitude = C.longitude = null; }
   var flux = C.flux || [];
-  var ACCENT_DESIGN = "#e08a62";
+  var ACCENT_DESIGN = "#8fb0e3";
 
   function $(id) { return document.getElementById(id); }
   // classList.toggle(nom, oui/non) ne marche pas sur Internet Explorer

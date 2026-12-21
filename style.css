@@ -9,7 +9,7 @@
 @-ms-viewport { width: auto; }
 
 html { background: #000; transition: background-color 2s ease; }
-html.theme-design { background: #2f3d33; }
+html.theme-design { background: #1b2333; }
 html.nuit { background: #000; }
 html, body {
   width: 100%;
@@ -273,27 +273,28 @@ body {
   4%, 12% { opacity: .15; }
 }
 
-/* ---------- Thème « design » : vert sauge profond, crème et terracotta ----------
-   Pensé pour se fondre dans un salon : couleurs chaudes et mates, pas de blanc. */
+/* ---------- Thème « design » : bleu nuit, ardoise et gris ----------
+   Un dégradé bleu nuit vers ardoise, textes gris bleuté (pas de blanc pur),
+   touches de bleu acier. */
 
 body.theme-design {
-  background-color: #2f3d33;
-  background-image: radial-gradient(ellipse at 15% 0%, #3a4b3f 0%, #2f3d33 55%, #283429 100%);
-  color: #f1e6d3;
+  background-color: #1b2333;
+  background-image: linear-gradient(160deg, #2b3548 0%, #1c2435 55%, #141a26 100%);
+  color: #e3e8f0;
 }
 .theme-design .date, .theme-design .meteo-desc, .theme-design .meteo-info, .theme-design .actu-quand,
-.theme-design .jour .n, .theme-design .jour .t span { color: #b3bba4; }
-.theme-design .meteo-info .pluie { color: #9fc7cf; }
-.theme-design .deux-points { color: #e08a62; opacity: .9; }
-.theme-design .actu-visuel { background: #3a4b3f; border-radius: 3vh; }
-.theme-design .actu-segments span { background-color: #46574a; }
-.theme-design .actu-segments .vu { background-color: #6d7c66; }
-.theme-design .statut { color: #6d7c66; }
-.theme-design .ic .so, .theme-design .ic .ec { fill: #e9b65c; }
-.theme-design .ic .ra { stroke: #e9b65c; }
-.theme-design .ic .go { stroke: #9fc7cf; }
-.theme-design .ic .nu, .theme-design .ic .lu, .theme-design .ic .ne { fill: #efe3cf; }
-.theme-design .ic .nu2 { fill: #8e9a86; }
+.theme-design .jour .n, .theme-design .jour .t span { color: #8f9bb1; }
+.theme-design .meteo-info .pluie { color: #86b9ec; }
+.theme-design .deux-points { color: #8fb0e3; opacity: .9; }
+.theme-design .actu-visuel { background: #263042; border-radius: 3vh; }
+.theme-design .actu-segments span { background-color: #2c3649; }
+.theme-design .actu-segments .vu { background-color: #4b576d; }
+.theme-design .statut { color: #4b576d; }
+.theme-design .ic .so, .theme-design .ic .ec { fill: #e6c27a; }
+.theme-design .ic .ra { stroke: #e6c27a; }
+.theme-design .ic .go { stroke: #86b9ec; }
+.theme-design .ic .nu, .theme-design .ic .lu, .theme-design .ic .ne { fill: #d4dbe7; }
+.theme-design .ic .nu2 { fill: #77849a; }
 
 /* ---------- Mode nuit : seule l'heure reste, très atténuée, sur fond noir ---------- */
 

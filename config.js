@@ -19,7 +19,7 @@ window.CONFIG = {
   majActu: 60,       // minutes entre deux téléchargements des actualités
   majMeteo: 15,      // minutes entre deux mises à jour de la météo
 
-  // Apparence : "sombre" (noir, le plus économe) ou "design" (vert sauge et terracotta, pour le salon).
+  // Apparence : "sombre" (noir, le plus économe) ou "design" (bleu nuit, ardoise et gris).
   // Sur la tablette, un double appui sur l'écran passe de l'un à l'autre (le choix est retenu).
   theme: "design",
 
