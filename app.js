@@ -192,12 +192,13 @@
 
   function depuisOpenMeteo(lieu) {
     return telecharger("https://api.open-meteo.com/v1/forecast?latitude=" + lieu.lat + "&longitude=" + lieu.lon +
-      "&current=temperature_2m,apparent_temperature,is_day,weather_code" +
+      "&current=temperature_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation" +
       "&hourly=weather_code,precipitation_probability" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
       "&timezone=auto&forecast_days=6").then(function (p) {
       var cur = p.current, h = p.hourly, d = p.daily, info = wmo(cur.weather_code);
-      var m = { temp: cur.temperature_2m, ressenti: cur.apparent_temperature, cat: info[1], desc: info[0], jour: !!cur.is_day, pluie: "", jours: [] };
+      var m = { temp: cur.temperature_2m, ressenti: cur.apparent_temperature, cat: info[1], desc: info[0], jour: !!cur.is_day, pluie: "", jours: [],
+        vent: cur.wind_speed_10m, ventDir: cur.wind_direction_10m, nuages: cur.cloud_cover, precip: cur.precipitation };
       var i0 = 0, maintenant = cur.time.slice(0, 13);
       while (i0 < h.time.length - 1 && h.time[i0].slice(0, 13) < maintenant) i0++;
       for (var k = i0 + 1; k <= i0 + 6 && k < h.time.length; k++) {
@@ -248,7 +249,9 @@
       var s = symbole(suite.summary && suite.summary.symbol_code);
       var m = {
         temp: det.air_temperature, ressenti: ressenti(det.air_temperature, det.wind_speed * 3.6),
-        cat: s.cat, desc: s.desc, jour: s.jour, pluie: "", jours: []
+        cat: s.cat, desc: s.desc, jour: s.jour, pluie: "", jours: [],
+        vent: det.wind_speed * 3.6, ventDir: det.wind_from_direction, nuages: det.cloud_area_fraction,
+        precip: suite.details ? suite.details.precipitation_amount : 0
       };
       for (var k = i0 + 1; k <= i0 + 6 && k < serie.length; k++) {
         var n1 = serie[k].data.next_1_hours;
@@ -296,8 +299,9 @@
   function afficherMeteo(m, anime) {
     // Le fond animé suit le temps qu'il fait
     classeGroupe("meteo-", m.cat);
-    basculer(document.documentElement, "est-jour", !!m.jour);
-    basculer(document.documentElement, "est-nuit", !m.jour);
+    meteoFond = m;
+    majVent(m);
+    majCiel(new Date());
 
     var ic = $("meteo-icone");
     ic.innerHTML = icone(m.cat, m.jour);
@@ -547,7 +551,7 @@
     var d = new Date();
     afficherHeure(d);
     majNuit(d);
-    classeGroupe("moment-", momentDuJour(d));
+    majCiel(d);
     // Rechargement complet périodique (jamais la nuit ni page cachée : on attend le réveil)
     if (C.rechargementAuto > 0 && !enPause() && performance.now() >= C.rechargementAuto * 6e4) {
       location.reload();
@@ -617,44 +621,43 @@
     de.className = garde.join(" ");
   }
 
-  function momentDuJour(d) {
-    var h = d.getHours();
-    if (h >= 6 && h < 11) return "matin";
-    if (h >= 11 && h < 16) return "jour";
-    if (h >= 16 && h < 19) return "soir";
-    return "soiree";
-  }
-
   function hasard(min, max) { return min + Math.random() * (max - min); }
   function f2(n) { return Math.round(n * 100) / 100; }
 
-  // Construit une fois les couches du fond ; le CSS montre seulement celles qui vont avec la météo
+  var meteoFond = null; // dernière météo affichée (vent, nuages, pluie) pour piloter le fond
+
+  // Construit une fois les couches du fond ; le script et le CSS montrent celles qui vont avec la météo
   function construireFond() {
     var fond = $("fond");
     if (!fond || C.fondAnime === false) return;
-    var h = '<div class="ciel ciel-matin"></div><div class="ciel ciel-jour"></div>' +
-      '<div class="ciel ciel-soir"></div><div class="ciel ciel-soiree"></div>' +
+    var h = '<div class="ciel-reel" id="ciel-reel"></div>' +
       '<div class="tache t1"></div><div class="tache t2"></div><div class="tache t3"></div>' +
       '<div class="tache t4"></div><div class="tache t5"></div>' +
       '<div class="voile v1"></div><div class="voile v2"></div>' +
-      '<div class="halo"></div>';
+      '<div class="halo"></div>' +
+      '<div class="lune-ciel" id="lune-ciel"></div>';
     var i;
-    // Petites lumières qui montent, de tailles et vitesses variées
-    for (i = 0; i < 18; i++) {
-      var dl = hasard(14, 28), tl = f2(hasard(1.5, 5));
-      h += '<div class="lumiere" style="left:' + f2(hasard(0, 100)) + '%;width:' + tl + 'vh;height:' + tl + 'vh;opacity:' + f2(hasard(.4, 1)) +
-        ';animation-duration:' + f2(dl) + 's;animation-delay:-' + f2(hasard(0, dl)) + 's"></div>';
+    h += '<div class="etoiles">';
+    for (i = 0; i < 35; i++) {
+      h += '<div class="etoile" style="left:' + f2(hasard(0, 100)) + '%;top:' + f2(hasard(0, 65)) + '%;animation-duration:' + f2(hasard(2.5, 6)) +
+        's;animation-delay:-' + f2(hasard(0, 6)) + 's"></div>';
     }
-    h += '<div class="nuages">';
-    var hauteurs = [4, 30, 58];
+    // Nuages et particules sont posés dans de grands calques que l'on tourne dans le sens du vent
+    h += '</div><div class="flux flux-nuages" id="flux-nuages">';
+    var hauteurs = [41, 47, 53];
     for (i = 0; i < 3; i++) {
-      var duree = hasard(55, 85);
-      h += '<div class="nuage" style="top:' + hauteurs[i] + 'vh;animation-duration:' + f2(duree) + 's;animation-delay:-' + f2(hasard(0, duree)) + 's"></div>';
+      h += '<div class="nuage" data-r="' + f2(hasard(.8, 1.25)) + '" style="top:' + hauteurs[i] + '%;animation-delay:-' + f2(hasard(0, 1)) + 's"></div>';
     }
-    h += '</div><div class="pluie">';
+    h += '</div><div class="flux" id="flux-vent">';
+    for (i = 0; i < 26; i++) {
+      var t = f2(hasard(1.2, 4.2));
+      h += '<div class="poussiere" data-r="' + f2(hasard(.7, 1.3)) + '" data-t="' + t + '" style="top:' + f2(hasard(36, 64)) + '%;height:' + t + 'vh;width:' + t +
+        'vh;opacity:' + f2(hasard(.35, .95)) + '"></div>';
+    }
+    h += '</div><div class="pluie" id="pluie">';
     for (i = 0; i < 40; i++) {
       var dp = hasard(.8, 1.5);
-      h += '<div class="goutte" style="left:' + f2(hasard(0, 104)) + '%;animation-duration:' + f2(dp) + 's;animation-delay:-' + f2(hasard(0, dp)) + 's"></div>';
+      h += '<div class="goutte" style="left:' + f2(hasard(0, 100)) + '%;animation-duration:' + f2(dp) + 's;animation-delay:-' + f2(hasard(0, dp)) + 's"></div>';
     }
     h += '</div><div class="neige">';
     for (i = 0; i < 40; i++) {
@@ -662,18 +665,147 @@
       h += '<div class="flocon" style="left:' + f2(hasard(0, 100)) + '%;width:' + taille + 'px;height:' + taille + 'px;opacity:' + f2(hasard(.5, 1)) +
         ';animation-duration:' + f2(dn) + 's;animation-delay:-' + f2(hasard(0, dn)) + 's"></div>';
     }
-    h += '</div><div class="etoiles">';
-    for (i = 0; i < 35; i++) {
-      h += '<div class="etoile" style="left:' + f2(hasard(0, 100)) + '%;top:' + f2(hasard(0, 65)) + '%;animation-duration:' + f2(hasard(2.5, 6)) +
-        's;animation-delay:-' + f2(hasard(0, 6)) + 's"></div>';
-    }
     h += '</div><div class="eclair"></div>';
     fond.innerHTML = h;
+    majVent({ vent: 8, ventDir: 270, nuages: 30, precip: 0 }); // brise par défaut en attendant la météo
+  }
+
+  /* ----- Le vent réel : direction, vitesse, nuages, pluie ----- */
+  function majVent(m) {
+    if (!$("flux-vent")) return;
+    // Mode aperçu : ?vent=40&dir=0 (km/h, et direction d'où vient le vent), ?nuages=80, ?pluie=3 (mm)
+    var apercu = { vent: parametre("vent"), ventDir: parametre("dir"), nuages: parametre("nuages"), precip: parametre("pluie") };
+    m = { vent: apercu.vent !== null ? +apercu.vent : m.vent, ventDir: apercu.ventDir !== null ? +apercu.ventDir : m.ventDir,
+      nuages: apercu.nuages !== null ? +apercu.nuages : m.nuages, precip: apercu.precip !== null ? +apercu.precip : m.precip };
+    var vitesse = m.vent || 0, dir = m.ventDir == null ? 270 : m.ventDir;
+    // La météo donne d'où vient le vent ; les particules vont dans l'autre sens.
+    // Sur l'écran : le nord en haut, l'est à droite (comme une carte).
+    var vers = (dir + 180) % 360;
+    var rotation = vers - 90; // 0° = vers la droite
+    var transfo = "rotate(" + f2(rotation) + "deg)";
+    $("flux-vent").style.transform = $("flux-nuages").style.transform = transfo;
+    $("flux-vent").style.msTransform = $("flux-nuages").style.msTransform = transfo;
+
+    // Vitesse : brise légère = traversée lente, vent fort = traînées rapides et étirées
+    var duree = 60 / (1 + vitesse / 6);
+    var etirement = 1 + Math.min(vitesse, 50) / 12;
+    var p = document.querySelectorAll("#flux-vent .poussiere");
+    for (var i = 0; i < p.length; i++) {
+      var r = +p[i].getAttribute("data-r"), d = duree * r;
+      p[i].style.animationDuration = f2(d) + "s";
+      p[i].style.animationDelay = "-" + f2(hasard(0, d)) + "s";
+      p[i].style.width = f2(+p[i].getAttribute("data-t") * etirement) + "vh";
+    }
+
+    // Nuages : autant que la couverture réelle (0 à 3), qui passent avec le vent
+    var couverture = m.nuages == null ? 50 : m.nuages;
+    var combien = couverture < 15 ? 0 : couverture < 45 ? 1 : couverture < 75 ? 2 : 3;
+    var n = document.querySelectorAll("#flux-nuages .nuage");
+    for (var k = 0; k < n.length; k++) {
+      var dn = duree * 4 * +n[k].getAttribute("data-r");
+      n[k].style.display = k < combien ? "block" : "none";
+      n[k].style.animationDuration = f2(dn) + "s";
+      n[k].style.animationDelay = "-" + f2(hasard(0, dn)) + "s";
+    }
+
+    // Pluie : penchée selon le vent d'est-ouest, plus ou moins dense selon les millimètres
+    var est = vitesse * Math.sin(vers * Math.PI / 180); // > 0 : le vent pousse vers la droite
+    var penche = -Math.max(-25, Math.min(25, est * .8));
+    var pluie = $("pluie");
+    pluie.style.transform = pluie.style.msTransform = "rotate(" + f2(penche) + "deg)";
+    var gouttes = pluie.children, visibles = Math.max(8, Math.min(40, Math.round(8 + (m.precip || 0) * 12)));
+    for (var g = 0; g < gouttes.length; g++) gouttes[g].style.display = g < visibles ? "block" : "none";
+  }
+
+  /* ----- Le ciel réel : hauteur du soleil à Lyon, minute par minute ----- */
+
+  // Hauteur du soleil au-dessus de l'horizon (en degrés) et après-midi ou non (formules de la NOAA, simplifiées)
+  function positionSoleil(d, lat, lon) {
+    var rad = Math.PI / 180, n = d.getTime() / 864e5 + 2440587.5 - 2451545;
+    var L = (280.46 + .9856474 * n) % 360, g = ((357.528 + .9856003 * n) % 360) * rad;
+    var lambda = (L + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)) * rad, eps = (23.439 - 4e-7 * n) * rad;
+    var ad = Math.atan2(Math.cos(eps) * Math.sin(lambda), Math.cos(lambda));
+    var dec = Math.asin(Math.sin(eps) * Math.sin(lambda));
+    var tsl = ((18.697374558 + 24.06570982441908 * n) % 24) * 15 + lon;
+    var angle = tsl * rad - ad;
+    var h = Math.asin(Math.sin(lat * rad) * Math.sin(dec) + Math.cos(lat * rad) * Math.cos(dec) * Math.cos(angle));
+    return { hauteur: h / rad, apresMidi: Math.sin(angle) > 0 };
+  }
+
+  // Couleurs du ciel (haut, milieu, bas) selon la hauteur du soleil
+  var PALETTE = [
+    [-18, "#0a1530", "#10214a", "#182c58"], // nuit
+    [-10, "#12224a", "#1d3470", "#2e4383"], // heure bleue
+    [-4, "#1c3570", "#3d4f93", "#8a5f86"],  // crépuscule, horizon rosé
+    [0, "#284d8e", "#5a6aa8", "#b8705c"],   // lever / coucher, horizon orangé
+    [6, "#2f5b96", "#4f74ae", "#a87d58"],   // heure dorée
+    [15, "#2f5f9e", "#3c72b0", "#4c80ba"],  // matinée / fin d'après-midi
+    [40, "#2d63a6", "#3a74b5", "#4781be"]   // plein jour
+  ];
+  function rgb(hex) { return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]; }
+  function melange(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  function css(c) { return "rgb(" + Math.round(c[0]) + "," + Math.round(c[1]) + "," + Math.round(c[2]) + ")"; }
+
+  function couleursCiel(hauteur) {
+    var p = PALETTE;
+    if (hauteur <= p[0][0]) return [rgb(p[0][1]), rgb(p[0][2]), rgb(p[0][3])];
+    for (var i = 1; i < p.length; i++) {
+      if (hauteur <= p[i][0]) {
+        var t = (hauteur - p[i - 1][0]) / (p[i][0] - p[i - 1][0]);
+        return [1, 2, 3].map(function (k) { return melange(rgb(p[i - 1][k]), rgb(p[i][k]), t); });
+      }
+    }
+    var d = p[p.length - 1];
+    return [rgb(d[1]), rgb(d[2]), rgb(d[3])];
+  }
+
+  // Mode aperçu : index.html?heure=17:10 montre le ciel de cette heure-là (pour essayer)
+  var heureApercu = /^(\d{1,2}):(\d{2})$/.exec(parametre("heure") || "");
+
+  function majCiel(d) {
+    var ciel = $("ciel-reel");
+    if (!ciel) return;
+    if (heureApercu) { d = new Date(d.getTime()); d.setHours(+heureApercu[1], +heureApercu[2]); }
+    var lat = C.latitude != null ? C.latitude : (meteoFond && meteoFond.lieu ? meteoFond.lieu.lat : 45.76);
+    var lon = C.longitude != null ? C.longitude : (meteoFond && meteoFond.lieu ? meteoFond.lieu.lon : 4.83);
+    var s = positionSoleil(d, lat, lon), c = couleursCiel(s.hauteur);
+
+    // Le soir, l'horizon est un peu plus rouge que le matin
+    if (s.apresMidi && s.hauteur > -8 && s.hauteur < 10) c[2] = melange(c[2], [200, 96, 80], .25);
+    // Par temps couvert, le ciel se ternit vers le gris
+    var couverture = meteoFond && meteoFond.nuages != null ? meteoFond.nuages : 30;
+    var gris = s.hauteur > -4 ? [104, 120, 142] : [36, 44, 62];
+    c = c.map(function (x) { return melange(x, gris, couverture / 100 * .5); });
+
+    ciel.style.background = "linear-gradient(to bottom, " + css(c[0]) + " 0%, " + css(c[1]) + " 55%, " + css(c[2]) + " 100%)";
+
+    var de = document.documentElement;
+    basculer(de, "ciel-nuit", s.hauteur < -6);
+    basculer(de, "ciel-etoiles", s.hauteur < -8 && couverture < 60);
+    basculer(de, "ciel-soleil", s.hauteur > 0 && couverture < 60);
+    basculer(de, "ciel-lune", s.hauteur < -3 && couverture < 85);
+    if (s.hauteur < -3) dessinerLune(d);
+  }
+
+  // La lune avec sa vraie phase du jour
+  function dessinerLune(date) {
+    var z = $("lune-ciel");
+    if (!z) return;
+    var p = ((date - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853) % 1;
+    if (p < 0) p += 1;
+    var illum = (1 - Math.cos(2 * Math.PI * p)) / 2;
+    var r = 30, cx = 32, cy = 32, rx = Math.abs(Math.cos(2 * Math.PI * p)) * r;
+    var croissante = p < .5, mince = illum < .5;
+    var ext = croissante ? 1 : 0, term = croissante ? (mince ? 0 : 1) : (mince ? 1 : 0);
+    var chemin = "M" + cx + " " + (cy - r) + "A" + r + " " + r + " 0 0 " + ext + " " + cx + " " + (cy + r) +
+      "A" + f2(rx) + " " + r + " 0 0 " + term + " " + cx + " " + (cy - r) + "Z";
+    z.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="rgba(255,255,255,.08)"/>' +
+      (illum > .02 ? '<path d="' + chemin + '" fill="#f3f1e8"/>' : "") + "</svg>";
   }
 
   /* ---------- Démarrage ---------- */
   construireFond();
-  classeGroupe("moment-", momentDuJour(new Date()));
+  majCiel(new Date());
   var cacheMeteo = relire("meteo");
   if (cacheMeteo && cacheMeteo.v.temp != null && cacheMeteo.v.lieu &&
       cacheMeteo.v.lieu.nom.toLowerCase() === String(C.ville).toLowerCase()) {

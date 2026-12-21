@@ -337,14 +337,30 @@ html:not(.theme-design) .fond, html.nuit .fond { display: none; }
 html.pause .fond * { animation-play-state: paused; }
 .fond div { position: absolute; }
 
-/* Ciel : quatre dégradés empilés, celui du moment apparaît en fondu d'une minute */
-.ciel { top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 60s ease; }
-.ciel-matin { background: linear-gradient(160deg, #86b9ea 0%, #5791cf 55%, #4279b6 100%); }
-.ciel-jour { background: linear-gradient(160deg, #5a93d2 0%, #3f78b8 55%, #2f64a1 100%); }
-.ciel-soir { background: linear-gradient(170deg, #4f6fb0 0%, #42609f 50%, #8f7aa6 85%, #c08b8a 100%); }
-.ciel-soiree { background: linear-gradient(160deg, #34558b 0%, #28457a 55%, #1d3462 100%); }
-html.moment-matin .ciel-matin, html.moment-jour .ciel-jour,
-html.moment-soir .ciel-soir, html.moment-soiree .ciel-soiree { opacity: 1; }
+/* Ciel réel : un seul calque dont le script calcule les couleurs selon la vraie hauteur du soleil */
+.ciel-reel {
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: linear-gradient(to bottom, #3a72b5 0%, #4a85c6 55%, #5b92cc 100%);
+}
+/* La nuit, les grandes lumières colorées se font plus discrètes */
+.tache, .voile { opacity: .6; } /* assez présentes pour vivre, sans délaver le ciel */
+html.ciel-nuit .tache, html.ciel-nuit .voile { opacity: .4; }
+
+/* La lune, avec sa vraie phase, en haut à droite les nuits pas trop couvertes */
+.lune-ciel {
+  display: none;
+  right: 8vw; top: 11vh;
+  width: 9vh; height: 9vh;
+  border-radius: 50%;
+  box-shadow: 0 0 6vh 1vh rgba(240, 240, 255, .18);
+  animation: lueur 6s ease-in-out infinite alternate;
+}
+.lune-ciel svg { width: 100%; height: 100%; }
+html.ciel-lune .lune-ciel { display: block; }
+@keyframes lueur {
+  from { opacity: .85; }
+  to { opacity: 1; }
+}
 
 /* Grandes taches de lumière colorées qui se déplacent nettement (cycles de 20 à 35 s) */
 .tache { border-radius: 50%; }
@@ -420,26 +436,30 @@ html.moment-soir .ciel-soir, html.moment-soiree .ciel-soiree { opacity: 1; }
   to { transform: translate(5vw, 10vh) rotate(-12deg); }
 }
 
-/* Petites lumières qui montent doucement, toujours présentes, quelle que soit la météo */
-.lumiere {
-  bottom: -6vh;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, .9) 0%, rgba(255, 255, 255, .35) 35%, rgba(255, 255, 255, 0) 70%);
-  animation: monteLumiere 20s linear infinite;
+/* Le vent réel : de grands calques (plus grands que l'écran) que le script tourne dans le sens
+   du vent ; particules et nuages les traversent de gauche à droite, à la vitesse du vent */
+.flux {
+  left: 50%; top: 50%;
+  width: 220vw; height: 220vw;
+  margin: -110vw 0 0 -110vw;
+  transition: transform 4s ease;
 }
-@keyframes monteLumiere {
-  0% { transform: translate(0, 0); opacity: 0; }
-  12% { opacity: 1; }
-  50% { transform: translate(3vw, -55vh); }
-  85% { opacity: .8; }
-  100% { transform: translate(-2vw, -112vh); opacity: 0; }
+.poussiere {
+  left: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .3) 35%, rgba(255, 255, 255, 0) 70%);
+  animation: souffle 20s linear infinite;
+}
+@keyframes souffle {
+  from { transform: translateX(-10vw); }
+  to { transform: translateX(225vw); }
 }
 
 /* Les couches météo ne s'affichent (et ne s'animent) que si le temps s'y prête */
-.halo, .nuages, .pluie, .neige, .etoiles, .eclair { display: none; }
+.halo, .pluie, .neige, .etoiles, .eclair { display: none; }
 
 /* Soleil : un halo chaud qui respire, en haut à droite */
-html.meteo-clair.est-jour .halo, html.meteo-partiel.est-jour .halo { display: block; }
+html.ciel-soleil .halo { display: block; }
 .halo {
   width: 70vw; height: 70vw; right: -22vw; top: -32vw;
   border-radius: 50%;
@@ -452,9 +472,9 @@ html.meteo-clair.est-jour .halo, html.meteo-partiel.est-jour .halo { display: bl
 }
 
 /* Nuages : grandes formes floues qui traversent l'écran */
-html.meteo-partiel .nuages, html.meteo-couvert .nuages, html.meteo-brouillard .nuages,
-html.meteo-bruine .nuages, html.meteo-pluie .nuages, html.meteo-orage .nuages, html.meteo-neige .nuages { display: block; }
-.nuages, .pluie, .neige, .etoiles { top: 0; right: 0; bottom: 0; left: 0; }
+.neige, .etoiles { top: 0; right: 0; bottom: 0; left: 0; }
+/* La pluie déborde de l'écran pour pouvoir pencher avec le vent sans laisser de coin vide */
+.pluie { top: -25%; right: -25%; bottom: -25%; left: -25%; transition: transform 4s ease; }
 .nuage {
   left: 0;
   width: 65vw; height: 30vh;
@@ -462,10 +482,11 @@ html.meteo-bruine .nuages, html.meteo-pluie .nuages, html.meteo-orage .nuages, h
   background: radial-gradient(ellipse at center, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .1) 40%, rgba(255, 255, 255, 0) 70%);
   animation: passe 70s linear infinite;
 }
+/* Nuages : leur nombre suit la couverture nuageuse réelle (géré par le script) */
 html.meteo-brouillard .nuage { height: 45vh; background: radial-gradient(ellipse at center, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, 0) 70%); }
 @keyframes passe {
   from { transform: translateX(-70vw); }
-  to { transform: translateX(140vw); }
+  to { transform: translateX(225vw); }
 }
 
 /* Pluie : fines traînées qui tombent en biais */
@@ -479,7 +500,7 @@ html.meteo-bruine .goutte:nth-child(2n) { display: none; }
 }
 @keyframes tombe {
   from { transform: translate(0, -15vh); }
-  to { transform: translate(-4vw, 115vh); }
+  to { transform: translate(0, 165vh); }
 }
 
 /* Neige : flocons qui descendent en se balançant */
@@ -500,7 +521,7 @@ html.meteo-neige .neige { display: block; }
 }
 
 /* Étoiles : la nuit par temps dégagé, elles scintillent doucement */
-html.meteo-clair.est-nuit .etoiles, html.meteo-partiel.est-nuit .etoiles { display: block; }
+html.ciel-etoiles .etoiles { display: block; }
 .etoile {
   width: 3px; height: 3px;
   border-radius: 50%;
