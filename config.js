@@ -23,6 +23,10 @@ window.CONFIG = {
   // Sur la tablette, un double appui sur l'écran passe de l'un à l'autre (le choix est retenu).
   theme: "design",
 
+  // Fond animé du thème design : ciel qui suit l'heure, lumières qui dérivent,
+  // et pluie, neige, soleil, nuages ou étoiles selon la météo. false pour un fond fixe.
+  fondAnime: true,
+
   // Mode nuit : seule l'heure reste affichée, rien ne se télécharge.
   nuit: { debut: 23, fin: 6 },
   // La nuit, laisser Windows éteindre l'écran (économie maximale).

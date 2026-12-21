@@ -296,6 +296,160 @@ body.theme-design {
 .theme-design .ic .nu, .theme-design .ic .lu, .theme-design .ic .ne { fill: #f0f5fb; }
 .theme-design .ic .nu2 { fill: #a9c3e3; }
 
+/* ---------- Fond animé (thème design) ----------
+   Uniquement des déplacements et fondus, que même Internet Explorer 11 confie à la carte graphique.
+   Couches : ciel selon l'heure, taches lumineuses qui dérivent, puis selon la météo :
+   halo de soleil, nuages, pluie, neige, étoiles, éclairs. */
+
+.ecran { position: relative; z-index: 1; }
+.statut { z-index: 2; }
+
+.fond {
+  position: fixed;
+  top: 0; right: 0; bottom: 0; left: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+html:not(.theme-design) .fond, html.nuit .fond { display: none; }
+html.pause .fond * { animation-play-state: paused; }
+.fond div { position: absolute; }
+
+/* Ciel : quatre dégradés empilés, celui du moment apparaît en fondu d'une minute */
+.ciel { top: 0; right: 0; bottom: 0; left: 0; opacity: 0; transition: opacity 60s ease; }
+.ciel-matin { background: linear-gradient(160deg, #86b9ea 0%, #5791cf 55%, #4279b6 100%); }
+.ciel-jour { background: linear-gradient(160deg, #5a93d2 0%, #3f78b8 55%, #2f64a1 100%); }
+.ciel-soir { background: linear-gradient(170deg, #4f6fb0 0%, #42609f 50%, #8f7aa6 85%, #c08b8a 100%); }
+.ciel-soiree { background: linear-gradient(160deg, #34558b 0%, #28457a 55%, #1d3462 100%); }
+html.moment-matin .ciel-matin, html.moment-jour .ciel-jour,
+html.moment-soir .ciel-soir, html.moment-soiree .ciel-soiree { opacity: 1; }
+
+/* Taches lumineuses très douces qui dérivent lentement */
+.tache { border-radius: 50%; }
+.t1 {
+  width: 75vw; height: 75vw; left: -20vw; top: -35vw;
+  background: radial-gradient(circle, rgba(150, 205, 255, .45) 0%, rgba(150, 205, 255, 0) 68%);
+  animation: derive1 70s ease-in-out infinite alternate;
+}
+.t2 {
+  width: 70vw; height: 70vw; right: -25vw; bottom: -40vw;
+  background: radial-gradient(circle, rgba(110, 225, 230, .30) 0%, rgba(110, 225, 230, 0) 68%);
+  animation: derive2 85s ease-in-out infinite alternate;
+}
+.t3 {
+  width: 50vw; height: 50vw; left: 30vw; top: 15vh;
+  background: radial-gradient(circle, rgba(180, 170, 255, .22) 0%, rgba(180, 170, 255, 0) 68%);
+  animation: derive3 60s ease-in-out infinite alternate;
+}
+@keyframes derive1 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(20vw, 12vh) scale(1.15); }
+  100% { transform: translate(-6vw, 22vh) scale(.95); }
+}
+@keyframes derive2 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-18vw, -10vh) scale(1.1); }
+  100% { transform: translate(-30vw, 6vh) scale(1.2); }
+}
+@keyframes derive3 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-15vw, 20vh) scale(1.25); }
+  100% { transform: translate(12vw, -8vh) scale(.9); }
+}
+
+/* Les couches météo ne s'affichent (et ne s'animent) que si le temps s'y prête */
+.halo, .nuages, .pluie, .neige, .etoiles, .eclair { display: none; }
+
+/* Soleil : un halo chaud qui respire, en haut à droite */
+html.meteo-clair.est-jour .halo, html.meteo-partiel.est-jour .halo { display: block; }
+.halo {
+  width: 70vw; height: 70vw; right: -22vw; top: -32vw;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 220, 150, .6) 0%, rgba(255, 216, 140, .22) 35%, rgba(255, 216, 140, 0) 68%);
+  animation: respire 9s ease-in-out infinite alternate;
+}
+@keyframes respire {
+  from { transform: scale(1); opacity: .7; }
+  to { transform: scale(1.15); opacity: 1; }
+}
+
+/* Nuages : grandes formes floues qui traversent l'écran */
+html.meteo-partiel .nuages, html.meteo-couvert .nuages, html.meteo-brouillard .nuages,
+html.meteo-bruine .nuages, html.meteo-pluie .nuages, html.meteo-orage .nuages, html.meteo-neige .nuages { display: block; }
+.nuages, .pluie, .neige, .etoiles { top: 0; right: 0; bottom: 0; left: 0; }
+.nuage {
+  left: 0;
+  width: 65vw; height: 30vh;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, 0) 70%);
+  animation: passe 120s linear infinite;
+}
+html.meteo-brouillard .nuage { height: 45vh; background: radial-gradient(ellipse at center, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, 0) 70%); }
+@keyframes passe {
+  from { transform: translateX(-70vw); }
+  to { transform: translateX(140vw); }
+}
+
+/* Pluie : fines traînées qui tombent en biais */
+html.meteo-bruine .pluie, html.meteo-pluie .pluie, html.meteo-orage .pluie { display: block; }
+html.meteo-bruine .goutte:nth-child(2n) { display: none; }
+.goutte {
+  top: 0;
+  width: 2px; height: 9vh;
+  background: linear-gradient(to bottom, rgba(220, 236, 255, 0), rgba(220, 236, 255, .55));
+  animation: tombe 1.2s linear infinite;
+}
+@keyframes tombe {
+  from { transform: translate(0, -15vh); }
+  to { transform: translate(-4vw, 115vh); }
+}
+
+/* Neige : flocons qui descendent en se balançant */
+html.meteo-neige .neige { display: block; }
+.flocon {
+  top: 0;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .8);
+  animation: flocon 12s linear infinite;
+}
+@keyframes flocon {
+  0% { transform: translate(0, -5vh); }
+  25% { transform: translate(2vw, 22vh); }
+  50% { transform: translate(-1vw, 50vh); }
+  75% { transform: translate(2vw, 77vh); }
+  100% { transform: translate(0, 105vh); }
+}
+
+/* Étoiles : la nuit par temps dégagé, elles scintillent doucement */
+html.meteo-clair.est-nuit .etoiles, html.meteo-partiel.est-nuit .etoiles { display: block; }
+.etoile {
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  animation: scintille 4s ease-in-out infinite alternate;
+}
+@keyframes scintille {
+  from { opacity: .15; }
+  to { opacity: .9; }
+}
+
+/* Orage : un éclair discret toutes les quinze secondes environ */
+html.meteo-orage .eclair { display: block; }
+.eclair {
+  top: 0; right: 0; bottom: 0; left: 0;
+  background: #fff;
+  opacity: 0;
+  animation: flash 15s linear infinite;
+}
+@keyframes flash {
+  0%, 92%, 100% { opacity: 0; }
+  93% { opacity: .3; }
+  94% { opacity: 0; }
+  95.5% { opacity: .2; }
+  96.5% { opacity: 0; }
+}
+
 /* ---------- Mode nuit : seule l'heure reste, très atténuée, sur fond noir ---------- */
 
 body.nuit, body.theme-design.nuit { background: #000; }

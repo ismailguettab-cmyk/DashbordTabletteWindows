@@ -294,6 +294,11 @@
   }
 
   function afficherMeteo(m, anime) {
+    // Le fond animé suit le temps qu'il fait
+    classeGroupe("meteo-", m.cat);
+    basculer(document.documentElement, "est-jour", !!m.jour);
+    basculer(document.documentElement, "est-nuit", !m.jour);
+
     var ic = $("meteo-icone");
     ic.innerHTML = icone(m.cat, m.jour);
     basculer(ic, "ambiant", !!C.animationsAmbiantes);
@@ -518,6 +523,7 @@
     var d = new Date();
     afficherHeure(d);
     majNuit(d);
+    classeGroupe("moment-", momentDuJour(d));
     // Rechargement complet périodique (jamais la nuit ni page cachée : on attend le réveil)
     if (C.rechargementAuto > 0 && !enPause() && performance.now() >= C.rechargementAuto * 6e4) {
       location.reload();
@@ -529,6 +535,7 @@
   }
 
   document.addEventListener("visibilitychange", function () {
+    basculer(document.documentElement, "pause", document.hidden); // fige le fond animé
     if (document.hidden) return;
     var d = new Date();
     afficherHeure(d);
@@ -576,7 +583,65 @@
     appliquerTheme(theme);
   });
 
+  /* ---------- Fond animé ---------- */
+
+  // Remplace, sur <html>, la classe qui commence par ce préfixe (ex. « meteo-pluie » → « meteo-neige »)
+  function classeGroupe(prefixe, valeur) {
+    var de = document.documentElement;
+    var garde = de.className.split(/\s+/).filter(function (c) { return c && c.indexOf(prefixe) !== 0; });
+    if (valeur) garde.push(prefixe + valeur);
+    de.className = garde.join(" ");
+  }
+
+  function momentDuJour(d) {
+    var h = d.getHours();
+    if (h >= 6 && h < 11) return "matin";
+    if (h >= 11 && h < 16) return "jour";
+    if (h >= 16 && h < 19) return "soir";
+    return "soiree";
+  }
+
+  function hasard(min, max) { return min + Math.random() * (max - min); }
+  function f2(n) { return Math.round(n * 100) / 100; }
+
+  // Construit une fois les couches du fond ; le CSS montre seulement celles qui vont avec la météo
+  function construireFond() {
+    var fond = $("fond");
+    if (!fond || C.fondAnime === false) return;
+    var h = '<div class="ciel ciel-matin"></div><div class="ciel ciel-jour"></div>' +
+      '<div class="ciel ciel-soir"></div><div class="ciel ciel-soiree"></div>' +
+      '<div class="tache t1"></div><div class="tache t2"></div><div class="tache t3"></div>' +
+      '<div class="halo"></div>';
+    var i;
+    h += '<div class="nuages">';
+    var hauteurs = [4, 30, 58];
+    for (i = 0; i < 3; i++) {
+      var duree = hasard(100, 160);
+      h += '<div class="nuage" style="top:' + hauteurs[i] + 'vh;animation-duration:' + f2(duree) + 's;animation-delay:-' + f2(hasard(0, duree)) + 's"></div>';
+    }
+    h += '</div><div class="pluie">';
+    for (i = 0; i < 40; i++) {
+      var dp = hasard(.8, 1.5);
+      h += '<div class="goutte" style="left:' + f2(hasard(0, 104)) + '%;animation-duration:' + f2(dp) + 's;animation-delay:-' + f2(hasard(0, dp)) + 's"></div>';
+    }
+    h += '</div><div class="neige">';
+    for (i = 0; i < 40; i++) {
+      var dn = hasard(9, 18), taille = f2(hasard(4, 9));
+      h += '<div class="flocon" style="left:' + f2(hasard(0, 100)) + '%;width:' + taille + 'px;height:' + taille + 'px;opacity:' + f2(hasard(.5, 1)) +
+        ';animation-duration:' + f2(dn) + 's;animation-delay:-' + f2(hasard(0, dn)) + 's"></div>';
+    }
+    h += '</div><div class="etoiles">';
+    for (i = 0; i < 35; i++) {
+      h += '<div class="etoile" style="left:' + f2(hasard(0, 100)) + '%;top:' + f2(hasard(0, 65)) + '%;animation-duration:' + f2(hasard(2.5, 6)) +
+        's;animation-delay:-' + f2(hasard(0, 6)) + 's"></div>';
+    }
+    h += '</div><div class="eclair"></div>';
+    fond.innerHTML = h;
+  }
+
   /* ---------- Démarrage ---------- */
+  construireFond();
+  classeGroupe("moment-", momentDuJour(new Date()));
   var cacheMeteo = relire("meteo");
   if (cacheMeteo && cacheMeteo.v.temp != null && cacheMeteo.v.lieu &&
       cacheMeteo.v.lieu.nom.toLowerCase() === String(C.ville).toLowerCase()) {
