@@ -15,9 +15,13 @@
   <section class="gauche">
     <div class="haut">
       <div class="heure" id="heure"></div>
+      <!-- La température du moment, mise en avant dans une carte -->
       <div class="meteo">
         <div class="ic meteo-icone" id="meteo-icone"></div>
-        <div class="meteo-temp" id="meteo-temp">--°</div>
+        <div>
+          <div class="meteo-temp" id="meteo-temp">--°</div>
+          <div class="meteo-minmax" id="meteo-minmax"></div>
+        </div>
       </div>
     </div>
     <div class="date" id="date"></div>
@@ -43,6 +47,7 @@
         <span class="actu-quand" id="actu-quand"></span>
       </div>
       <h1 class="actu-titre" id="actu-titre">Chargement des actualités…</h1>
+      <p class="actu-resume" id="actu-resume"></p>
     </div>
     <div class="actu-segments" id="actu-segments"></div>
   </section>

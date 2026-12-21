@@ -307,6 +307,21 @@
     $("meteo-temp").textContent = Math.round(m.temp) + "°";
     $("meteo-desc").textContent = m.desc;
 
+    // Sous la température : le max et le min de la journée
+    var mm = $("meteo-minmax");
+    mm.textContent = "";
+    if (m.jours.length) {
+      var auj = m.jours[0];
+      var mxj = el("span", "mx");
+      mxj.appendChild(el("span", "fleche", "▲"));
+      mxj.appendChild(document.createTextNode(Math.round(auj.max) + "°"));
+      var mnj = el("span", "mn");
+      mnj.appendChild(el("span", "fleche", "▼"));
+      mnj.appendChild(document.createTextNode(Math.round(auj.min) + "°"));
+      mm.appendChild(mxj);
+      mm.appendChild(mnj);
+    }
+
     // Ligne d'info : ville, ressenti, et pluie à venir dans les 6 h s'il ne pleut pas déjà
     var ligne = $("meteo-info");
     ligne.textContent = " · ressenti " + Math.round(m.ressenti) + "° · " + m.lieu.nom;
@@ -347,13 +362,18 @@
   }
 
   function imageSure(u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : ""; }
+  // Résumé de l'article en texte brut, coupé proprement s'il est long
+  function resume(html) {
+    var s = texte(html);
+    return s.length > 260 ? s.slice(0, 257).replace(/\s\S*$/, "") + "…" : s;
+  }
 
   function lireFlux(f) {
     return telecharger("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(f.url)).then(function (j) {
       if (j.status !== "ok") throw new Error(j.message || "rss2json");
       return j.items.map(function (it) {
         return {
-          titre: texte(it.title), date: dateRSS(it.pubDate), source: f.nom,
+          titre: texte(it.title), date: dateRSS(it.pubDate), source: f.nom, resume: resume(it.description),
           image: imageSure(it.thumbnail || (it.enclosure && it.enclosure.link))
         };
       });
@@ -366,7 +386,7 @@
           var media = it.getElementsByTagName("enclosure")[0] || it.getElementsByTagNameNS(MRSS, "content")[0] ||
             it.getElementsByTagNameNS(MRSS, "thumbnail")[0];
           return {
-            titre: texte(champ("title")), date: dateRSS(champ("pubDate")), source: f.nom,
+            titre: texte(champ("title")), date: dateRSS(champ("pubDate")), source: f.nom, resume: resume(champ("description")),
             image: imageSure(media ? media.getAttribute("url") : "")
           };
         });
@@ -439,12 +459,8 @@
     var mono = $("actu-mono"), img = $("actu-image");
     mono.textContent = initiales(a.source);
     mono.style.backgroundColor = coul;
-    img.classList.remove("zoom");
     img.style.backgroundImage = a.image ? 'url("' + a.image.replace(/["\\\n]/g, encodeURIComponent) + '")' : "none";
-    if (a.image) {
-      void img.offsetWidth; // relance l'animation
-      img.classList.add("zoom");
-    }
+    $("actu-resume").textContent = a.resume || "";
 
     // Un trait par titre : déjà vus en gris, l'actuel en couleur
     var seg = $("actu-segments");
@@ -459,9 +475,16 @@
   }
 
   function fondu(maj) {
+    // 1. l'ancien titre s'efface sur place ; 2. le nouveau entre par étapes (voir .arrive dans le CSS)
     var zone = $("actu-zone");
+    zone.classList.remove("arrive");
     zone.classList.add("sortie");
-    setTimeout(function () { maj(); zone.classList.remove("sortie"); }, 520);
+    setTimeout(function () {
+      maj();
+      zone.classList.remove("sortie");
+      void zone.offsetWidth; // relance les animations d'entrée
+      zone.classList.add("arrive");
+    }, 420);
   }
 
   function actuSuivante() {
@@ -617,12 +640,20 @@
     var h = '<div class="ciel ciel-matin"></div><div class="ciel ciel-jour"></div>' +
       '<div class="ciel ciel-soir"></div><div class="ciel ciel-soiree"></div>' +
       '<div class="tache t1"></div><div class="tache t2"></div><div class="tache t3"></div>' +
+      '<div class="tache t4"></div><div class="tache t5"></div>' +
+      '<div class="voile v1"></div><div class="voile v2"></div>' +
       '<div class="halo"></div>';
     var i;
+    // Petites lumières qui montent, de tailles et vitesses variées
+    for (i = 0; i < 18; i++) {
+      var dl = hasard(14, 28), tl = f2(hasard(1.5, 5));
+      h += '<div class="lumiere" style="left:' + f2(hasard(0, 100)) + '%;width:' + tl + 'vh;height:' + tl + 'vh;opacity:' + f2(hasard(.4, 1)) +
+        ';animation-duration:' + f2(dl) + 's;animation-delay:-' + f2(hasard(0, dl)) + 's"></div>';
+    }
     h += '<div class="nuages">';
     var hauteurs = [4, 30, 58];
     for (i = 0; i < 3; i++) {
-      var duree = hasard(100, 160);
+      var duree = hasard(55, 85);
       h += '<div class="nuage" style="top:' + hauteurs[i] + 'vh;animation-duration:' + f2(duree) + 's;animation-delay:-' + f2(hasard(0, duree)) + 's"></div>';
     }
     h += '</div><div class="pluie">';
@@ -654,7 +685,7 @@
     try { afficherMeteo(cacheMeteo.v, false); etat.meteo = taches[0].dernier = cacheMeteo.t; } catch (e) { /* cache d'une ancienne version */ }
   }
   var cacheActu = relire("actu");
-  if (cacheActu) { actus = cacheActu.v; etat.actu = taches[1].dernier = cacheActu.t; afficherActu(); }
+  if (cacheActu && cacheActu.v && cacheActu.v.length && "resume" in cacheActu.v[0]) { actus = cacheActu.v; etat.actu = taches[1].dernier = cacheActu.t; afficherActu(); }
 
   minute();
   garderEcranAllume();
