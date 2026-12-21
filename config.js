@@ -1,8 +1,11 @@
 /* Réglages du tableau de bord : modifiez ce fichier puis rechargez la page.
    Astuce : on peut aussi changer de ville sans toucher au fichier, avec index.html?ville=Paris */
 window.CONFIG = {
-  // Ville pour la météo.
+  // Ville pour la météo, et sa position (latitude, longitude).
+  // Pour changer de ville, mettez son nom et ses coordonnées (clic droit sur Google Maps).
   ville: "Lyon",
+  latitude: 45.7578,
+  longitude: 4.832,
 
   // Flux RSS d'actualité (n'importe quel flux RSS public fonctionne).
   // couleur : celle du badge de la source et de la barre de progression.

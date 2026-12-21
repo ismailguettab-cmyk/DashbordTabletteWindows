@@ -12,7 +12,7 @@
     var m = new RegExp("[?&]" + nom + "=([^&#]*)").exec(location.search);
     return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
   }
-  if (parametre("ville")) C.ville = parametre("ville");
+  if (parametre("ville")) { C.ville = parametre("ville"); C.latitude = C.longitude = null; }
   var flux = C.flux || [];
   var ACCENT_DESIGN = "#e08a62";
 
@@ -21,6 +21,8 @@
   function basculer(e, cls, oui) { if (oui) e.classList.add(cls); else e.classList.remove(cls); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  // Date en français, sans les caractères invisibles qu'Internet Explorer glisse dedans
+  function dateFr(d, options) { return d.toLocaleDateString("fr-FR", options).replace(/[‎‏]/g, ""); }
   function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
   function el(tag, cls, txt) {
     var e = document.createElement(tag);
@@ -62,6 +64,9 @@
     });
   }
 
+  // Relais de secours pour les flux RSS (ajoute les en-têtes qui autorisent la lecture depuis la page)
+  var RELAIS = "https://api.allorigins.win/raw?url=";
+
   // Transforme du HTML externe en texte brut, sans jamais l'exécuter ni charger ses images.
   var parseur = new DOMParser();
   function texte(html) {
@@ -75,7 +80,8 @@
   function majStatut() {
     var s = $("statut");
     s.textContent = "";
-    if (etat.erreur) s.appendChild(el("span", "hors-ligne", "● hors ligne  "));
+    // En cas d'échec, on dit quoi et pourquoi (utile pour comprendre un souci sur la tablette)
+    if (etat.erreur) s.appendChild(el("span", "hors-ligne", "● " + etat.erreur + "  "));
     var parts = [];
     if (etat.meteo) parts.push("météo " + hhmm(new Date(etat.meteo)));
     if (etat.actu) parts.push("actu " + hhmm(new Date(etat.actu)));
@@ -99,7 +105,7 @@
       }
     }
     heureAffichee = txt;
-    $("date").textContent = majuscule(d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
+    $("date").textContent = majuscule(dateFr(d, { weekday: "long", day: "numeric", month: "long" }));
   }
 
   /* ---------- Icônes météo (SVG dessinés ici, rien à télécharger) ---------- */
@@ -144,9 +150,10 @@
     for (var i = 0; i < pts.length; i++) g += '<circle class="ne" cx="' + pts[i][0] + '" cy="' + pts[i][1] + '" r="2.4"/>';
     return "<g>" + g + "</g>";
   }
-  function icone(code, jour) {
+  // cat : clair, partiel, couvert, brouillard, bruine, pluie, neige ou orage
+  function icone(cat, jour) {
     var c = "";
-    switch (wmo(code)[1]) {
+    switch (cat) {
       case "clair": c = jour ? soleil(32, 32, 13) : lune(-4, 0, 1); break;
       case "partiel": c = (jour ? soleil(24, 22, 10) : lune(-8, -8, .8)) + nuage(8, 6, .85); break;
       case "couvert": c = nuage(12, -8, .7, "nu2") + nuage(0, 0, 1); break;
@@ -159,8 +166,17 @@
     return '<svg viewBox="0 0 64 64" aria-hidden="true">' + c + "</svg>";
   }
 
-  /* ---------- Météo ---------- */
+  /* ---------- Météo ----------
+     Deux sources, ramenées au même format :
+     - Open-Meteo, la plus complète, pour les navigateurs récents ;
+     - MET Norway (institut météo norvégien, couvre le monde entier), que les vieux Windows
+       savent joindre : Open-Meteo n'accepte plus leurs méthodes de chiffrement.
+     La source qui a marché est retenue, pour ne pas retenter l'autre à chaque fois. */
+
   function obtenirLieu() {
+    if (C.latitude != null && C.longitude != null) {
+      return Promise.resolve({ lat: C.latitude, lon: C.longitude, nom: C.ville || "" });
+    }
     var ville = C.ville || "Lyon", cle = "lieu:" + ville.toLowerCase(), cache = relire(cle);
     if (cache) return Promise.resolve(cache.v);
     return telecharger("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + encodeURIComponent(ville))
@@ -172,59 +188,138 @@
       });
   }
 
+  function cleJour(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+
+  function depuisOpenMeteo(lieu) {
+    return telecharger("https://api.open-meteo.com/v1/forecast?latitude=" + lieu.lat + "&longitude=" + lieu.lon +
+      "&current=temperature_2m,apparent_temperature,is_day,weather_code" +
+      "&hourly=weather_code,precipitation_probability" +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
+      "&timezone=auto&forecast_days=5").then(function (p) {
+      var cur = p.current, h = p.hourly, d = p.daily, info = wmo(cur.weather_code);
+      var m = { temp: cur.temperature_2m, ressenti: cur.apparent_temperature, cat: info[1], desc: info[0], jour: !!cur.is_day, pluie: "", jours: [] };
+      var i0 = 0, maintenant = cur.time.slice(0, 13);
+      while (i0 < h.time.length - 1 && h.time[i0].slice(0, 13) < maintenant) i0++;
+      for (var k = i0 + 1; k <= i0 + 6 && k < h.time.length; k++) {
+        if (h.precipitation_probability[k] >= 50) {
+          m.pluie = (wmo(h.weather_code[k])[1] === "neige" ? "neige" : "pluie") + " vers " + parseInt(h.time[k].slice(11, 13), 10) + " h";
+          break;
+        }
+      }
+      for (var q = 0; q < d.time.length; q++) {
+        m.jours.push({ date: d.time[q], cat: wmo(d.weather_code[q])[1], max: d.temperature_2m_max[q], min: d.temperature_2m_min[q] });
+      }
+      return m;
+    });
+  }
+
+  // Codes de MET Norway (« lightrainshowers_day »…) → libellé français et type d'icône
+  function symbole(code) {
+    code = code || "cloudy";
+    var base = code.replace(/_(day|night|polartwilight)$/, ""), r;
+    if (base === "clearsky") r = ["Ciel dégagé", "clair"];
+    else if (base === "fair") r = ["Plutôt dégagé", "clair"];
+    else if (base === "partlycloudy") r = ["Partiellement nuageux", "partiel"];
+    else if (base === "cloudy") r = ["Couvert", "couvert"];
+    else if (base === "fog") r = ["Brouillard", "brouillard"];
+    else if (/thunder/.test(base)) r = ["Orage", "orage"];
+    else if (/sleet/.test(base)) r = ["Pluie et neige", "neige"];
+    else if (/snow/.test(base)) r = [/showers/.test(base) ? "Averses de neige" : /^light/.test(base) ? "Neige faible" : /^heavy/.test(base) ? "Forte neige" : "Neige", "neige"];
+    else if (/rain/.test(base)) r = [/showers/.test(base) ? "Averses" : /^light/.test(base) ? "Pluie faible" : /^heavy/.test(base) ? "Forte pluie" : "Pluie", /^light/.test(base) ? "bruine" : "pluie"];
+    else r = ["Couvert", "couvert"];
+    return { desc: r[0], cat: r[1], jour: !/_night$/.test(code) };
+  }
+
+  // Température ressentie (refroidissement éolien, formule de Météo-France / Environnement Canada)
+  function ressenti(t, ventKmh) {
+    if (t > 10 || ventKmh < 4.8) return t;
+    var v = Math.pow(ventKmh, 0.16);
+    return 13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v;
+  }
+
+  function depuisMetNorway(lieu) {
+    var lat = Math.round(lieu.lat * 1e4) / 1e4, lon = Math.round(lieu.lon * 1e4) / 1e4;
+    return telecharger("https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=" + lat + "&lon=" + lon).then(function (j) {
+      var serie = j.properties.timeseries, maintenant = Date.now(), i0 = 0;
+      // Créneau de l'heure en cours
+      while (i0 < serie.length - 1 && Date.parse(serie[i0 + 1].time) <= maintenant) i0++;
+      var cur = serie[i0], det = cur.data.instant.details;
+      var suite = cur.data.next_1_hours || cur.data.next_6_hours || {};
+      var s = symbole(suite.summary && suite.summary.symbol_code);
+      var m = {
+        temp: det.air_temperature, ressenti: ressenti(det.air_temperature, det.wind_speed * 3.6),
+        cat: s.cat, desc: s.desc, jour: s.jour, pluie: "", jours: []
+      };
+      for (var k = i0 + 1; k <= i0 + 6 && k < serie.length; k++) {
+        var n1 = serie[k].data.next_1_hours;
+        if (n1 && n1.details && n1.details.precipitation_amount >= 0.3) {
+          m.pluie = (/snow|sleet/.test(n1.summary.symbol_code) ? "neige" : "pluie") + " vers " + new Date(Date.parse(serie[k].time)).getHours() + " h";
+          break;
+        }
+      }
+      // Jours : min et max des températures prévues, ciel de la mi-journée
+      var parJour = {}, ordre = [];
+      for (var i = i0; i < serie.length; i++) {
+        var quand = new Date(Date.parse(serie[i].time)), cle = cleJour(quand), t = serie[i].data.instant.details.air_temperature;
+        if (!parJour[cle]) { parJour[cle] = { date: cle, min: t, max: t, cat: "", ecart: 99 }; ordre.push(cle); }
+        var jr = parJour[cle];
+        if (t < jr.min) jr.min = t;
+        if (t > jr.max) jr.max = t;
+        var bloc = serie[i].data.next_6_hours || serie[i].data.next_1_hours;
+        var ecart = Math.abs(quand.getHours() - 12);
+        if (bloc && bloc.summary && ecart < jr.ecart) { jr.ecart = ecart; jr.cat = symbole(bloc.summary.symbol_code).cat; }
+      }
+      for (var q = 0; q < ordre.length; q++) m.jours.push(parJour[ordre[q]]);
+      return m;
+    });
+  }
+
+  var sourceMeteo = (relire("source-meteo") || {}).v || "open-meteo";
   function majMeteo() {
     return obtenirLieu().then(function (lieu) {
-      return telecharger("https://api.open-meteo.com/v1/forecast?latitude=" + lieu.lat + "&longitude=" + lieu.lon +
-        "&current=temperature_2m,apparent_temperature,is_day,weather_code" +
-        "&hourly=weather_code,precipitation_probability" +
-        "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
-        "&timezone=auto&forecast_days=5").then(function (prev) {
-        var data = { lieu: lieu, prev: prev };
-        garder("meteo", data);
+      var sources = sourceMeteo === "met-norway" ? [depuisMetNorway, depuisOpenMeteo] : [depuisOpenMeteo, depuisMetNorway];
+      return sources[0](lieu)["catch"](function () {
+        return sources[1](lieu).then(function (m) {
+          sourceMeteo = sources[1] === depuisMetNorway ? "met-norway" : "open-meteo";
+          garder("source-meteo", sourceMeteo);
+          return m;
+        });
+      }).then(function (m) {
+        m.lieu = lieu;
+        garder("meteo", m);
         etat.meteo = Date.now();
-        afficherMeteo(data, true);
+        afficherMeteo(m, true);
       });
     });
   }
 
-  function afficherMeteo(data, anime) {
-    var p = data.prev, cur = p.current, d = p.daily, h = p.hourly, info = wmo(cur.weather_code);
-
+  function afficherMeteo(m, anime) {
     var ic = $("meteo-icone");
-    ic.innerHTML = icone(cur.weather_code, cur.is_day);
+    ic.innerHTML = icone(m.cat, m.jour);
     basculer(ic, "ambiant", !!C.animationsAmbiantes);
     if (anime) { ic.classList.remove("anime"); void ic.offsetWidth; ic.classList.add("anime"); }
 
-    $("meteo-temp").textContent = Math.round(cur.temperature_2m) + "°";
-    $("meteo-desc").textContent = info[0];
+    $("meteo-temp").textContent = Math.round(m.temp) + "°";
+    $("meteo-desc").textContent = m.desc;
 
     // Ligne d'info : ville, ressenti, et pluie à venir dans les 6 h s'il ne pleut pas déjà
     var ligne = $("meteo-info");
-    ligne.textContent = data.lieu.nom + " · ressenti " + Math.round(cur.apparent_temperature) + "°";
-    if (!/bruine|pluie|orage|neige/.test(info[1])) {
-      var maintenant = cur.time.slice(0, 13), i0 = 0;
-      while (i0 < h.time.length - 1 && h.time[i0].slice(0, 13) < maintenant) i0++;
-      for (var k = i0 + 1; k <= i0 + 6 && k < h.time.length; k++) {
-        if (h.precipitation_probability[k] >= 50) {
-          var quoi = wmo(h.weather_code[k])[1] === "neige" ? "neige" : "pluie";
-          ligne.appendChild(el("span", "pluie", " · " + quoi + " vers " + parseInt(h.time[k].slice(11, 13), 10) + " h"));
-          break;
-        }
-      }
-    }
+    ligne.textContent = m.lieu.nom + " · ressenti " + Math.round(m.ressenti) + "°";
+    if (m.pluie && !/bruine|pluie|orage|neige/.test(m.cat)) ligne.appendChild(el("span", "pluie", " · " + m.pluie));
 
     var jz = $("jours");
     jz.textContent = "";
-    for (var q = 0; q < d.time.length && q < 5; q++) {
-      var date = new Date(d.time[q] + "T12:00:00");
-      var nom = q === 0 ? "Aujourd'hui" : q === 1 ? "Demain" : majuscule(date.toLocaleDateString("fr-FR", { weekday: "long" }));
+    for (var q = 0; q < m.jours.length && q < 5; q++) {
+      var j = m.jours[q], p = j.date.split("-");
+      var date = new Date(+p[0], +p[1] - 1, +p[2], 12);
+      var nom = q === 0 ? "Aujourd'hui" : q === 1 ? "Demain" : majuscule(dateFr(date, { weekday: "long" }));
       var col = el("div", "jour");
       col.appendChild(el("div", "n", nom));
       var icj = el("div", "ic");
-      icj.innerHTML = icone(d.weather_code[q], 1);
+      icj.innerHTML = icone(j.cat || "couvert", true);
       col.appendChild(icj);
-      var t = el("div", "t", Math.round(d.temperature_2m_max[q]) + "° ");
-      t.appendChild(el("span", null, Math.round(d.temperature_2m_min[q]) + "°"));
+      var t = el("div", "t", Math.round(j.max) + "° ");
+      t.appendChild(el("span", null, Math.round(j.min) + "°"));
       col.appendChild(t);
       jz.appendChild(col);
     }
@@ -253,7 +348,7 @@
       });
     }).catch(function () {
       // Secours : un relais qui ajoute les en-têtes CORS, puis lecture du XML ici
-      return telecharger("https://api.allorigins.win/raw?url=" + encodeURIComponent(f.url), "texte").then(function (xml) {
+      return telecharger(RELAIS + encodeURIComponent(f.url), "texte").then(function (xml) {
         var doc = parseur.parseFromString(xml, "text/xml"), MRSS = "http://search.yahoo.com/mrss/";
         return Array.prototype.map.call(doc.getElementsByTagName("item"), function (it) {
           function champ(n) { var e = it.getElementsByTagName(n)[0]; return e ? e.textContent : ""; }
@@ -313,7 +408,7 @@
     if (m < 2) return "à l'instant";
     if (m < 60) return "il y a " + m + " min";
     if (m < 24 * 60) return "il y a " + Math.round(m / 60) + " h";
-    return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+    return dateFr(new Date(t), { day: "numeric", month: "short" });
   }
 
   function afficherActu() {
@@ -368,22 +463,25 @@
 
   /* ---------- Tâches planifiées (vérifiées une fois par minute) ---------- */
   var taches = [
-    { nom: "meteo", toutes: (C.majMeteo || 15) * 6e4, faire: majMeteo, dernier: 0 },
-    { nom: "actu", toutes: (C.majActu || 60) * 6e4, faire: majActu, dernier: 0 }
+    { nom: "meteo", libelle: "météo", toutes: (C.majMeteo || 15) * 6e4, faire: majMeteo, dernier: 0 },
+    { nom: "actu", libelle: "actu", toutes: (C.majActu || 60) * 6e4, faire: majActu, dernier: 0 }
   ];
 
   function lancer(t) {
     t.dernier = Date.now();
     t.enCours = true;
-    t.faire().then(function () {
-      t.enEchec = false;
+    var essai;
+    // Une erreur dans le code d'affichage doit aussi être rattrapée, pas bloquer la tâche
+    try { essai = t.faire(); } catch (e) { essai = Promise.reject(e); }
+    essai.then(function () {
+      t.echec = "";
     }, function (e) {
-      t.enEchec = true;
+      t.echec = t.libelle + " : " + (e && e.message ? e.message : String(e));
       t.dernier = Date.now() - t.toutes + 2 * 6e4; // réessayer dans 2 minutes
-      if (window.console) console.warn("[" + t.nom + "]", e && e.message ? e.message : e);
+      if (window.console) console.warn(t.echec);
     }).then(function () {
       t.enCours = false;
-      etat.erreur = taches.some(function (x) { return x.enEchec; });
+      etat.erreur = taches.map(function (x) { return x.echec; }).filter(Boolean).join(" · ");
       majStatut();
     });
   }
@@ -411,6 +509,7 @@
     if (n === nuit) return;
     nuit = n;
     basculer(document.body, "nuit", nuit);
+    basculer(document.documentElement, "nuit", nuit);
     if (nuit && C.eteindreLaNuit) { if (verrou) verrou.release(); } else garderEcranAllume();
   }
 
@@ -451,15 +550,21 @@
     }
     garderEcranAllume();
     if (nuit) {
-      document.body.classList.remove("nuit");
+      basculer(document.body, "nuit", false);
+      basculer(document.documentElement, "nuit", false);
       clearTimeout(coupDoeil);
-      coupDoeil = setTimeout(function () { if (nuit) document.body.classList.add("nuit"); }, 30000);
+      coupDoeil = setTimeout(function () {
+        if (!nuit) return;
+        basculer(document.body, "nuit", true);
+        basculer(document.documentElement, "nuit", true);
+      }, 30000);
     }
   });
 
   /* ---------- Thème : « sombre » ou « design » ---------- */
   function appliquerTheme(t) {
     basculer(document.body, "theme-design", t === "design");
+    basculer(document.documentElement, "theme-design", t === "design");
     if (actus.length) afficherActu(); // recalcule les couleurs du visuel
   }
   var theme = parametre("theme") || (relire("theme") || {}).v || C.theme || "design";
@@ -473,7 +578,8 @@
 
   /* ---------- Démarrage ---------- */
   var cacheMeteo = relire("meteo");
-  if (cacheMeteo && cacheMeteo.v.lieu && cacheMeteo.v.lieu.nom.toLowerCase() === String(C.ville).toLowerCase()) {
+  if (cacheMeteo && cacheMeteo.v.temp != null && cacheMeteo.v.lieu &&
+      cacheMeteo.v.lieu.nom.toLowerCase() === String(C.ville).toLowerCase()) {
     try { afficherMeteo(cacheMeteo.v, false); etat.meteo = taches[0].dernier = cacheMeteo.t; } catch (e) { /* cache d'une ancienne version */ }
   }
   var cacheActu = relire("actu");

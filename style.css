@@ -5,11 +5,18 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { background: #000; }
+/* Internet Explorer : prendre toute la largeur de l'écran */
+@-ms-viewport { width: auto; }
+
+html { background: #000; transition: background-color 2s ease; }
+html.theme-design { background: #2f3d33; }
+html.nuit { background: #000; }
 html, body {
+  width: 100%;
   height: 100%;
   overflow: hidden;
 }
+main { display: block; } /* Internet Explorer ne connaît pas <main> */
 
 body {
   background: #000;
@@ -28,6 +35,7 @@ body {
 .date, .meteo-desc, .meteo-info, .actu-quand, .jour .n, .jour .t span { color: #7f8a99; }
 
 .ecran {
+  width: 100%;
   height: 100vh;
   padding: 4vh 5vw 3.5vh;
   animation: entree 1s cubic-bezier(.2, .8, .2, 1) both;
