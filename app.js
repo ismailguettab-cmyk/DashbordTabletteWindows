@@ -7,11 +7,18 @@
   "use strict";
 
   var C = window.CONFIG || {};
-  var params = new URLSearchParams(location.search);
-  if (params.get("ville")) C.ville = params.get("ville");
+  // Lit un paramètre de l'adresse (?ville=Paris), sans URLSearchParams que les vieux navigateurs ignorent
+  function parametre(nom) {
+    var m = new RegExp("[?&]" + nom + "=([^&#]*)").exec(location.search);
+    return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null;
+  }
+  if (parametre("ville")) C.ville = parametre("ville");
   var flux = C.flux || [];
+  var ACCENT_DESIGN = "#e08a62";
 
   function $(id) { return document.getElementById(id); }
+  // classList.toggle(nom, oui/non) ne marche pas sur Internet Explorer
+  function basculer(e, cls, oui) { if (oui) e.classList.add(cls); else e.classList.remove(cls); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function majuscule(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
@@ -39,14 +46,20 @@
   }
 
   /* ---------- Réseau ---------- */
+  // XMLHttpRequest plutôt que fetch : fonctionne aussi sur les vieux navigateurs.
   function telecharger(url, type) {
-    var ctrl = window.AbortController ? new AbortController() : null;
-    var minuterie = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
-    return fetch(url, ctrl ? { signal: ctrl.signal } : {}).then(function (r) {
-      clearTimeout(minuterie);
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      return type === "texte" ? r.text() : r.json();
-    }, function (e) { clearTimeout(minuterie); throw e; });
+    return new Promise(function (ok, ko) {
+      var x = new XMLHttpRequest();
+      x.open("GET", url, true);
+      x.timeout = 15000;
+      x.onload = function () {
+        if (x.status < 200 || x.status >= 300) { ko(new Error("HTTP " + x.status)); return; }
+        if (type === "texte") { ok(x.responseText); return; }
+        try { ok(JSON.parse(x.responseText)); } catch (e) { ko(e); }
+      };
+      x.onerror = x.ontimeout = function () { ko(new Error("Réseau indisponible")); };
+      x.send();
+    });
   }
 
   // Transforme du HTML externe en texte brut, sans jamais l'exécuter ni charger ses images.
@@ -179,7 +192,7 @@
 
     var ic = $("meteo-icone");
     ic.innerHTML = icone(cur.weather_code, cur.is_day);
-    ic.classList.toggle("ambiant", !!C.animationsAmbiantes);
+    basculer(ic, "ambiant", !!C.animationsAmbiantes);
     if (anime) { ic.classList.remove("anime"); void ic.offsetWidth; ic.classList.add("anime"); }
 
     $("meteo-temp").textContent = Math.round(cur.temperature_2m) + "°";
@@ -305,38 +318,38 @@
 
   function afficherActu() {
     if (!actus.length) return;
-    var n = actus.length, i = iActu % n, a = actus[i], coul = couleurSource(a.source);
-    var bloc = $("actu-zone").parentNode;
-    bloc.style.setProperty("--source", coul);
+    var n = actus.length, i = iActu % n, a = actus[i];
+    // Couleur : celle de la source en thème sombre, la terracotta en thème design
+    var coul = theme === "design" ? ACCENT_DESIGN : couleurSource(a.source);
 
-    $("actu-source").textContent = a.source;
+    var pastille = $("actu-source");
+    pastille.textContent = a.source;
+    pastille.style.color = pastille.style.borderColor = coul;
     $("actu-quand").textContent = ilya(a.date);
     $("actu-titre").textContent = a.titre;
 
-    // Visuel : la photo de l'article, sinon les initiales de la source sur un dégradé
+    // Visuel : la photo de l'article, posée par-dessus les initiales de la source
+    // (si la photo manque ou ne charge pas, ce sont les initiales qu'on voit)
     var mono = $("actu-mono"), img = $("actu-image");
-    var teinte = getComputedStyle(bloc).getPropertyValue("--source").trim() || coul; // le thème peut l'imposer
     mono.textContent = initiales(a.source);
-    mono.style.background = "linear-gradient(135deg, " + teinte + ", rgba(0,0,0,.35))";
+    mono.style.backgroundColor = coul;
     img.classList.remove("zoom");
+    img.style.backgroundImage = a.image ? 'url("' + a.image.replace(/["\\\n]/g, encodeURIComponent) + '")' : "none";
     if (a.image) {
-      img.onerror = function () { img.hidden = true; };
-      img.src = a.image;
-      img.hidden = false;
-      void img.offsetWidth;
+      void img.offsetWidth; // relance l'animation
       img.classList.add("zoom");
-    } else {
-      img.hidden = true;
-      img.removeAttribute("src");
     }
 
-    // Un trait par titre : déjà vus en gris, l'actuel à la couleur de la source
+    // Un trait par titre : déjà vus en gris, l'actuel en couleur
     var seg = $("actu-segments");
     if (seg.children.length !== n) {
       seg.textContent = "";
       for (var k = 0; k < n; k++) seg.appendChild(el("span"));
     }
-    for (var s = 0; s < n; s++) seg.children[s].className = s === i ? "on" : s < i ? "vu" : "";
+    for (var s = 0; s < n; s++) {
+      seg.children[s].className = s < i ? "vu" : "";
+      seg.children[s].style.backgroundColor = s === i ? coul : "";
+    }
   }
 
   function fondu(maj) {
@@ -397,7 +410,7 @@
     var n = estNuit(d);
     if (n === nuit) return;
     nuit = n;
-    document.body.classList.toggle("nuit", nuit);
+    basculer(document.body, "nuit", nuit);
     if (nuit && C.eteindreLaNuit) { if (verrou) verrou.release(); } else garderEcranAllume();
   }
 
@@ -429,7 +442,13 @@
   var coupDoeil = null;
   document.addEventListener("click", function () {
     var de = document.documentElement;
-    if (!document.fullscreenElement && de.requestFullscreen) de.requestFullscreen().catch(function () {});
+    var pleinEcran = de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen;
+    if (!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement) && pleinEcran) {
+      try {
+        var r = pleinEcran.call(de);
+        if (r && r["catch"]) r["catch"](function () {});
+      } catch (e) { /* refusé */ }
+    }
     garderEcranAllume();
     if (nuit) {
       document.body.classList.remove("nuit");
@@ -440,10 +459,10 @@
 
   /* ---------- Thème : « sombre » ou « design » ---------- */
   function appliquerTheme(t) {
-    document.body.classList.toggle("theme-design", t === "design");
+    basculer(document.body, "theme-design", t === "design");
     if (actus.length) afficherActu(); // recalcule les couleurs du visuel
   }
-  var theme = params.get("theme") || (relire("theme") || {}).v || C.theme || "design";
+  var theme = parametre("theme") || (relire("theme") || {}).v || C.theme || "design";
   appliquerTheme(theme);
   // Double appui : on change de thème, et le choix est retenu sur la tablette.
   document.addEventListener("dblclick", function () {

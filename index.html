@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Tableau de bord</title>
@@ -30,7 +31,7 @@
     <div class="fondu" id="actu-zone">
       <div class="actu-visuel" id="actu-visuel">
         <div class="actu-mono" id="actu-mono"></div>
-        <img class="actu-image" id="actu-image" alt="" hidden>
+        <div class="actu-image" id="actu-image"></div>
       </div>
       <div class="actu-texte">
         <div class="actu-meta">
@@ -47,6 +48,7 @@
 
   <div class="statut" id="statut"></div>
 </main>
+<script src="compat.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
