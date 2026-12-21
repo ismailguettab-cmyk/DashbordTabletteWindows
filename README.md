@@ -4,14 +4,13 @@ Une page web qui transforme une vieille tablette Windows en panneau d'affichage.
 
 ## Ce qui s'affiche
 
-Un écran épuré, en paysage, lisible de loin :
+Un écran en trois bandes, pensé pour le paysage et lisible de loin :
 
-- **L'heure** en très grand, avec la date. Les chiffres s'animent quand ils changent.
-- **La météo de Lyon** : température, ciel, ressenti, et « pluie vers 15 h » s'il va pleuvoir dans les 6 heures.
-- **L'actualité** de franceinfo et du Monde : la photo de l'article, un badge coloré pour la source, le titre en grand, et une barre qui montre où on en est dans la série. Un nouveau titre glisse toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
-- **Les 5 prochains jours** : ciel, température max et min.
+- **En haut** : l'heure en très grand avec la date, et à côté la **météo de Lyon** en vedette (température, max et min du jour, ciel, ressenti, et « pluie vers 15 h » s'il va pleuvoir dans les 6 heures).
+- **Au milieu** : les **5 prochains jours** côte à côte, avec l'icône du ciel, le max (▲) et le min (▼).
+- **En bas** : un bandeau d'**actualité** compact (franceinfo et Le Monde) : la photo, la source et le titre. Un nouveau titre apparaît toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
 
-Le thème design a un **fond animé** : le ciel change de couleur selon l'heure (matin, journée, coucher du soleil, soirée), des lumières douces dérivent lentement, et selon la météo s'ajoutent un halo de soleil, des nuages qui passent, de la pluie, des flocons, des étoiles ou des éclairs. Il s'arrête la nuit et quand la page est cachée ; `fondAnime: false` dans la config le coupe.
+Le thème design a un **fond animé** : le ciel change de couleur selon l'heure (matin, journée, coucher du soleil, soirée), des lumières colorées et des voiles d'aurore traversent l'écran, de petites lumières montent, et selon la météo s'ajoutent un halo de soleil, des nuages qui passent, de la pluie, des flocons, des étoiles ou des éclairs. Il s'arrête la nuit et quand la page est cachée ; `fondAnime: false` dans la config le coupe.
 
 Deux apparences au choix : **design** (bleu clair et lumineux) et **sombre** (noir, la plus économe). Un **double appui** sur l'écran passe de l'une à l'autre ; le choix est retenu. Le mode nuit repasse toujours en noir.
 

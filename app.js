@@ -195,7 +195,7 @@
       "&current=temperature_2m,apparent_temperature,is_day,weather_code" +
       "&hourly=weather_code,precipitation_probability" +
       "&daily=weather_code,temperature_2m_max,temperature_2m_min" +
-      "&timezone=auto&forecast_days=5").then(function (p) {
+      "&timezone=auto&forecast_days=6").then(function (p) {
       var cur = p.current, h = p.hourly, d = p.daily, info = wmo(cur.weather_code);
       var m = { temp: cur.temperature_2m, ressenti: cur.apparent_temperature, cat: info[1], desc: info[0], jour: !!cur.is_day, pluie: "", jours: [] };
       var i0 = 0, maintenant = cur.time.slice(0, 13);
@@ -329,25 +329,28 @@
 
     var jz = $("jours");
     jz.textContent = "";
-    for (var q = 0; q < m.jours.length && q < 5; q++) {
+    // Aujourd'hui est déjà en haut : on montre les 5 jours suivants, chacun dans sa carte
+    for (var q = 1; q < m.jours.length && q <= 5; q++) {
       var j = m.jours[q], p = j.date.split("-");
       var date = new Date(+p[0], +p[1] - 1, +p[2], 12);
-      var nom = q === 0 ? "Aujourd'hui" : q === 1 ? "Demain" : majuscule(dateFr(date, { weekday: "long" }));
-      // Une ligne par jour : nom, ciel, puis max (flèche montante) et min (flèche descendante)
-      var ligneJour = el("div", "jour");
-      ligneJour.appendChild(el("div", "n", nom));
+      var nom = q === 1 ? "Demain" : majuscule(dateFr(date, { weekday: "long" }));
+      var carte = el("div", "jour");
+      carte.appendChild(el("div", "n", nom));
       var icj = el("div", "ic");
       icj.innerHTML = icone(j.cat || "couvert", true);
-      ligneJour.appendChild(icj);
-      var mx = el("div", "mx");
+      carte.appendChild(icj);
+      // max (flèche montante, doré) et min (flèche descendante, bleu)
+      var t = el("div", "t");
+      var mx = el("span", "mx");
       mx.appendChild(el("span", "fleche", "▲"));
       mx.appendChild(document.createTextNode(Math.round(j.max) + "°"));
-      ligneJour.appendChild(mx);
-      var mn = el("div", "mn");
+      var mn = el("span", "mn");
       mn.appendChild(el("span", "fleche", "▼"));
       mn.appendChild(document.createTextNode(Math.round(j.min) + "°"));
-      ligneJour.appendChild(mn);
-      jz.appendChild(ligneJour);
+      t.appendChild(mx);
+      t.appendChild(mn);
+      carte.appendChild(t);
+      jz.appendChild(carte);
     }
   }
 
@@ -460,7 +463,6 @@
     mono.textContent = initiales(a.source);
     mono.style.backgroundColor = coul;
     img.style.backgroundImage = a.image ? 'url("' + a.image.replace(/["\\\n]/g, encodeURIComponent) + '")' : "none";
-    $("actu-resume").textContent = a.resume || "";
 
     // Un trait par titre : déjà vus en gris, l'actuel en couleur
     var seg = $("actu-segments");
