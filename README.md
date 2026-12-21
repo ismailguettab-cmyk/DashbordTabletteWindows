@@ -4,11 +4,12 @@ Une page web qui transforme une vieille tablette Windows en panneau d'affichage.
 
 ## Ce qui s'affiche
 
-Un écran en trois bandes, pensé pour le paysage et lisible de loin :
+Un écran d'ambiance pensé pour le paysage et lisible de loin, sans encadrés : une seule grille, des alignements nets et de fins traits.
 
-- **En haut** : l'heure en très grand avec la date, et à côté la **météo de Lyon** en vedette (température, max et min du jour, ciel, ressenti, et « pluie vers 15 h » s'il va pleuvoir dans les 6 heures).
-- **Au milieu** : les **5 prochains jours** côte à côte, avec l'icône du ciel, le max (▲) et le min (▼).
-- **En bas** : un bandeau d'**actualité** compact (franceinfo et Le Monde) : la photo, la source et le titre. Un nouveau titre apparaît toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
+- **En haut** : la date à gauche et la ville à droite, en petites capitales.
+- **Au centre** : l'heure en très grand, un fin trait vertical, puis la **météo de Lyon** (icône, température, ciel, max ▲ et min ▼ du jour, ressenti, et « pluie vers 15 h » s'il va pleuvoir dans les 6 heures).
+- **Ensuite** : les **5 prochains jours** en colonnes, avec l'icône du ciel, le max et le min.
+- **En bas** : l'**actualité** sur une ligne (franceinfo et Le Monde) : une vignette, la source, le titre et un compteur. Un nouveau titre apparaît toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
 
 Le thème design a un **fond animé** : le ciel change de couleur selon l'heure (matin, journée, coucher du soleil, soirée), des lumières colorées et des voiles d'aurore traversent l'écran, de petites lumières montent, et selon la météo s'ajoutent un halo de soleil, des nuages qui passent, de la pluie, des flocons, des étoiles ou des éclairs. Il s'arrête la nuit et quand la page est cachée ; `fondAnime: false` dans la config le coupe.
 

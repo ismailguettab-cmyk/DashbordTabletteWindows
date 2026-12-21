@@ -11,28 +11,30 @@
 <div class="fond" id="fond" aria-hidden="true"></div>
 <main class="ecran">
 
-  <!-- Bande du haut : l'heure à gauche, la météo du moment en vedette à droite -->
+  <!-- Ligne d'étiquettes : la date à gauche, la ville à droite -->
+  <header class="entete">
+    <span class="date" id="date"></span>
+    <span class="lieu" id="lieu"></span>
+  </header>
+
+  <!-- Une seule composition : l'heure | la météo du moment -->
   <section class="hero">
-    <div class="temps">
-      <div class="heure" id="heure"></div>
-      <div class="date" id="date"></div>
-    </div>
+    <div class="heure" id="heure"></div>
+    <div class="separateur"></div>
     <div class="meteo">
       <div class="ic meteo-icone" id="meteo-icone"></div>
       <div class="meteo-texte">
         <div class="meteo-temp" id="meteo-temp">--°</div>
-        <div class="meteo-minmax" id="meteo-minmax"></div>
-        <div class="meteo-ligne">
-          <span class="meteo-desc" id="meteo-desc">Chargement…</span><span class="meteo-info" id="meteo-info"></span>
-        </div>
+        <div class="meteo-desc" id="meteo-desc">Chargement…</div>
+        <div class="meteo-details"><span id="meteo-minmax"></span><span class="meteo-info" id="meteo-info"></span></div>
       </div>
     </div>
   </section>
 
-  <!-- Bande du milieu : les prochains jours côte à côte -->
+  <!-- Les 5 jours suivants, en colonnes séparées par de fins traits -->
   <section class="jours" id="jours"></section>
 
-  <!-- Bande du bas : l'actualité, compacte (photo, source, titre) -->
+  <!-- L'actualité : vignette, source, titre -->
   <section class="actu">
     <div class="fondu" id="actu-zone">
       <div class="actu-visuel" id="actu-visuel">
@@ -43,11 +45,11 @@
         <div class="actu-meta">
           <span class="pastille" id="actu-source">Actualités</span>
           <span class="actu-quand" id="actu-quand"></span>
+          <span class="actu-compteur" id="actu-compteur"></span>
         </div>
         <h1 class="actu-titre" id="actu-titre">Chargement des actualités…</h1>
       </div>
     </div>
-    <div class="actu-segments" id="actu-segments"></div>
   </section>
 
   <div class="statut" id="statut"></div>

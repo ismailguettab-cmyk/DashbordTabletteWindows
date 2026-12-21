@@ -32,140 +32,154 @@ body {
 }
 
 /* Texte secondaire */
-.date, .meteo-ligne, .actu-quand, .jour .n { color: #7f8a99; }
+.date, .lieu, .meteo-desc, .meteo-details, .actu-quand, .actu-compteur, .jour .n { color: #8a96a8; }
 
-/* ---------- Trois bandes horizontales, pensées pour le paysage ----------
-   haut : heure + météo du moment (le plus important, en très grand)
-   milieu : les 5 prochains jours côte à côte
-   bas : l'actualité en bandeau compact */
+/* ---------- Écran d'ambiance, pensé pour le paysage ----------
+   Pas de cartes : une seule grille, des alignements nets et de fins traits.
+   1. ligne d'étiquettes (date, ville)
+   2. l'heure | la météo du moment, en très grand
+   3. les 5 jours suivants
+   4. l'actualité */
 
 .ecran {
   width: 100%;
   height: 100vh;
-  padding: 4.5vh 4vw 4vh;
+  padding: 5vh 5vw 4.5vh;
   display: -ms-flexbox;
   display: flex;
   -ms-flex-direction: column;
   flex-direction: column;
+  text-shadow: 0 .2vh 2vh rgba(0, 20, 60, .18);
   animation: entree 1s cubic-bezier(.2, .8, .2, 1) both;
 }
 @keyframes entree {
   from { opacity: 0; transform: translateY(2vh); }
 }
 
-/* Cartes translucides communes (météo, jours, actualité) */
-.meteo, .jour, .actu {
-  background: rgba(255, 255, 255, .06);
-  border: 1px solid rgba(255, 255, 255, .1);
-  border-radius: 3vh;
+/* Étiquettes en petites capitales espacées */
+.entete, .jour .n, .actu-meta {
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font-weight: 600;
 }
 
-/* ---------- Bande du haut ---------- */
+/* ---------- 1. Ligne d'étiquettes ---------- */
+
+.entete {
+  display: -ms-flexbox;
+  display: flex;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  font-size: 2.6vh;
+}
+
+/* ---------- 2. L'heure | la météo du moment ---------- */
 
 .hero {
+  -ms-flex: 1;
+  flex: 1;
+  min-height: 0;
   display: -ms-flexbox;
   display: flex;
   -ms-flex-align: center;
   align-items: center;
-  height: 38vh;
 }
 
-.temps { -ms-flex: none; flex: none; margin-right: 4vw; }
 .heure {
-  font-size: 24vh;
-  font-weight: 600;
-  line-height: .85;
-  letter-spacing: -.045em;
+  -ms-flex: none;
+  flex: none;
+  font-family: "Segoe UI Light", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-size: 30vh;
+  font-weight: 300;
+  line-height: .8;
+  letter-spacing: -.04em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  margin-left: -1.2vh; /* aligne optiquement le 1er chiffre sur la marge */
 }
 .chiffre { display: inline-block; }
 .chiffre.tic { animation: tic .6s cubic-bezier(.2, .8, .2, 1); }
 @keyframes tic {
-  from { opacity: 0; transform: translateY(-.15em); }
+  from { opacity: 0; transform: translateY(-.12em); }
 }
-.deux-points { display: inline-block; opacity: .4; transform: translateY(-.05em); }
-.date { font-size: 4.6vh; margin-top: 2.4vh; padding-left: .6vh; }
+.deux-points { display: inline-block; opacity: .55; transform: translateY(-.06em); }
 
-/* La météo du moment remplit tout le reste de la bande */
+.separateur {
+  -ms-flex: none;
+  flex: none;
+  width: 1px;
+  height: 24vh;
+  margin: 0 4.5vw;
+  background: rgba(255, 255, 255, .28);
+}
+
 .meteo {
   -ms-flex: 1;
   flex: 1;
-  height: 100%;
+  min-width: 0;
   display: -ms-flexbox;
   display: flex;
   -ms-flex-align: center;
   align-items: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  padding: 0 3vw;
-  min-width: 0;
 }
-.meteo-icone { width: 22vh; height: 22vh; margin-right: 3vw; -ms-flex: none; flex: none; }
+.meteo-icone { -ms-flex: none; flex: none; width: 19vh; height: 19vh; margin-right: 2.4vw; }
 .meteo-texte { min-width: 0; }
 .meteo-temp {
-  font-size: 19vh;
-  font-weight: 700;
-  line-height: .85;
+  font-family: "Segoe UI Light", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  font-size: 21vh;
+  font-weight: 300;
+  line-height: .8;
   letter-spacing: -.05em;
   white-space: nowrap;
 }
-.meteo-minmax { font-size: 4vh; font-weight: 600; margin-top: 1.4vh; white-space: nowrap; }
-.meteo-minmax .mn { margin-left: 1.6vh; }
-.meteo-ligne { font-size: 3vh; margin-top: .8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meteo-desc { font-size: 4.4vh; font-weight: 600; margin-top: 2vh; }
+.meteo-details { font-size: 3.2vh; margin-top: .6vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.meteo-details .mn { margin-left: 1vh; }
 .meteo-info .pluie { color: #6db3ff; }
 
 .fleche { font-size: .7em; margin-right: .15em; }
 .mx .fleche { color: #ffc24a; }
-.mn, .mn .fleche { color: #9fd0ff; }
+.mn .fleche { color: #9fd0ff; }
 
-/* ---------- Bande du milieu : 5 jours côte à côte ---------- */
+/* ---------- 3. Les 5 jours suivants ---------- */
 
 .jours {
   display: -ms-flexbox;
   display: flex;
-  height: 23vh;
-  margin: 3vh 0;
+  padding: 2.6vh 0;
+  border-top: 1px solid rgba(255, 255, 255, .22);
+  border-bottom: 1px solid rgba(255, 255, 255, .22);
 }
 .jour {
   -ms-flex: 1;
   flex: 1;
-  margin-right: 1.4vw;
   display: -ms-flexbox;
   display: flex;
-  -ms-flex-direction: column;
-  flex-direction: column;
+  -ms-flex-wrap: wrap;
+  flex-wrap: wrap;
   -ms-flex-align: center;
   align-items: center;
   -ms-flex-pack: center;
   justify-content: center;
-  text-align: center;
+  border-left: 1px solid rgba(255, 255, 255, .16);
 }
-.jour:last-child { margin-right: 0; }
-.jour .n { font-size: 3.2vh; }
-.jour .ic { width: 8.5vh; height: 8.5vh; margin: .8vh 0; }
-.jour .t { font-size: 3.8vh; font-weight: 600; white-space: nowrap; }
-.jour .t .mn { margin-left: 1.2vh; }
+.jour:first-child { border-left: 0; }
+.jour .n { width: 100%; text-align: center; font-size: 2.3vh; margin-bottom: 1.2vh; }
+.jour .ic { width: 7.5vh; height: 7.5vh; margin-right: 1.2vw; }
+.jour .t { font-size: 3.8vh; font-weight: 600; white-space: nowrap; line-height: 1.15; }
+.jour .t .mx, .jour .t .mn { display: block; }
+.jour .t .mn { font-size: .85em; font-weight: 400; }
 
-/* ---------- Bande du bas : actualité compacte ---------- */
+/* ---------- 4. L'actualité ---------- */
 
 .actu {
-  -ms-flex: 1;
-  flex: 1;
-  min-height: 0;
   position: relative;
   overflow: hidden; /* ses animations restent chez elle */
-  padding: 1.8vh;
-  display: -ms-flexbox;
-  display: flex;
-  -ms-flex-direction: column;
-  flex-direction: column;
+  height: 15vh;
+  margin-top: 3vh;
 }
-
 .fondu {
-  -ms-flex: 1;
-  flex: 1;
-  min-height: 0;
+  height: 100%;
   display: -ms-flexbox;
   display: flex;
   -ms-flex-align: center;
@@ -182,29 +196,26 @@ body {
   from { opacity: 0; transform: translateY(1.4vh); }
 }
 
-/* Photo de l'article (petite vignette), par-dessus les initiales de la source */
+/* Vignette de l'article, par-dessus les initiales de la source (visibles si pas de photo) */
 .actu-visuel {
   position: relative;
   -ms-flex: none;
   flex: none;
   height: 100%;
-  width: 30vh;
+  width: 26.6vh; /* format 16:9 */
   margin-right: 2.4vw;
-  border-radius: 2vh;
+  border-radius: 1.6vh;
   overflow: hidden;
-  background: #11161e;
+  background: rgba(0, 0, 0, .2);
 }
 .actu-image, .actu-mono {
   position: absolute;
   top: 0; right: 0; bottom: 0; left: 0;
 }
-.actu-image {
-  background-size: cover;
-  background-position: center;
-}
+.actu-image { background-size: cover; background-position: center; }
 .actu-mono {
-  padding: 1.6vh;
-  font-size: 6vh;
+  padding: 1.4vh;
+  font-size: 5vh;
   font-weight: 700;
   letter-spacing: -.04em;
   line-height: 1;
@@ -212,20 +223,11 @@ body {
 }
 
 .actu-texte { -ms-flex: 1; flex: 1; min-width: 0; }
-.actu-meta { font-size: 2.4vh; margin-bottom: 1vh; }
-.pastille {
-  display: inline-block;
-  color: #6db3ff;
-  border: 2px solid #6db3ff;
-  border-radius: 99px;
-  padding: .15em .8em;
-  margin-right: 1.2vw;
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-}
+.actu-meta { font-size: 2.2vh; margin-bottom: .9vh; }
+.pastille { color: #6db3ff; margin-right: 1vw; }
+.actu-compteur { float: right; letter-spacing: .08em; }
 .actu-titre {
-  font-size: 4.4vh;
+  font-size: 4.2vh;
   font-weight: 600;
   line-height: 1.2;
   padding-bottom: .12em;
@@ -235,24 +237,6 @@ body {
   -webkit-line-clamp: 2;
   overflow: hidden;
 }
-
-/* Un trait par titre : déjà vus en gris, l'actuel en couleur (posée par le script) */
-.actu-segments {
-  display: -ms-flexbox;
-  display: flex;
-  margin-top: 1.4vh;
-}
-.actu-segments span {
-  -ms-flex: 1;
-  flex: 1;
-  height: .5vh;
-  margin-right: .4vw;
-  border-radius: 1vh;
-  background-color: #1d232c;
-  transition: background-color .6s ease;
-}
-.actu-segments span:last-child { margin-right: 0; }
-.actu-segments .vu { background-color: #39424f; }
 
 .statut {
   position: fixed;
@@ -319,19 +303,16 @@ body.theme-design {
   background-image: linear-gradient(160deg, #5a93d2 0%, #3f78b8 55%, #2f64a1 100%);
   color: #f0f5fb;
 }
-.theme-design .date, .theme-design .meteo-ligne, .theme-design .actu-quand, .theme-design .jour .n { color: #d3e2f4; }
-.theme-design .meteo, .theme-design .jour, .theme-design .actu {
-  background: rgba(255, 255, 255, .12);
-  border-color: rgba(255, 255, 255, .22);
-}
-.theme-design .meteo { background: rgba(255, 255, 255, .17); border-color: rgba(255, 255, 255, .3); }
+.theme-design .date, .theme-design .lieu, .theme-design .meteo-desc, .theme-design .meteo-details,
+.theme-design .actu-quand, .theme-design .actu-compteur, .theme-design .jour .n { color: #d6e4f5; }
 .theme-design .mx .fleche { color: #ffd37a; }
-.theme-design .mn, .theme-design .mn .fleche { color: #dcefff; }
+.theme-design .mn .fleche { color: #dcefff; }
 .theme-design .meteo-info .pluie { color: #fde2a0; }
-.theme-design .deux-points { color: #cfe6ff; opacity: .9; }
-.theme-design .actu-visuel { background: #346aa8; border-radius: 3vh; }
-.theme-design .actu-segments span { background-color: #5585bd; }
-.theme-design .actu-segments .vu { background-color: #94b7df; }
+.theme-design .deux-points { color: #dcefff; opacity: .8; }
+.theme-design .separateur { background: rgba(255, 255, 255, .4); }
+.theme-design .jours { border-color: rgba(255, 255, 255, .35); }
+.theme-design .jour { border-left-color: rgba(255, 255, 255, .22); }
+.theme-design .pastille { color: #ffffff; }
 .theme-design .statut { color: #9dbbe0; }
 .theme-design .ic .so, .theme-design .ic .ec { fill: #ffd37a; }
 .theme-design .ic .ra { stroke: #ffd37a; }
@@ -552,9 +533,9 @@ html.meteo-orage .eclair { display: block; }
 /* ---------- Mode nuit : seule l'heure reste, très atténuée, sur fond noir ---------- */
 
 body.nuit, body.theme-design.nuit { background: #000; }
-.meteo, .meteo-ligne, .actu, .jours, .heure, .date { transition: opacity 2s ease; }
-body.nuit .meteo, body.nuit .meteo-ligne, body.nuit .actu, body.nuit .jours { opacity: 0; }
-body.nuit .heure, body.nuit .date { opacity: .35; }
+.meteo, .separateur, .actu, .jours, .heure, .entete { transition: opacity 2s ease; }
+body.nuit .meteo, body.nuit .separateur, body.nuit .actu, body.nuit .jours, body.nuit .lieu { opacity: 0; }
+body.nuit .heure, body.nuit .entete { opacity: .35; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

@@ -324,7 +324,8 @@
 
     // Ligne d'info : ville, ressenti, et pluie à venir dans les 6 h s'il ne pleut pas déjà
     var ligne = $("meteo-info");
-    ligne.textContent = " · ressenti " + Math.round(m.ressenti) + "° · " + m.lieu.nom;
+    ligne.textContent = " · ressenti " + Math.round(m.ressenti) + "°";
+    $("lieu").textContent = m.lieu.nom;
     if (m.pluie && !/bruine|pluie|orage|neige/.test(m.cat)) ligne.appendChild(el("span", "pluie", " · " + m.pluie));
 
     var jz = $("jours");
@@ -464,16 +465,8 @@
     mono.style.backgroundColor = coul;
     img.style.backgroundImage = a.image ? 'url("' + a.image.replace(/["\\\n]/g, encodeURIComponent) + '")' : "none";
 
-    // Un trait par titre : déjà vus en gris, l'actuel en couleur
-    var seg = $("actu-segments");
-    if (seg.children.length !== n) {
-      seg.textContent = "";
-      for (var k = 0; k < n; k++) seg.appendChild(el("span"));
-    }
-    for (var s = 0; s < n; s++) {
-      seg.children[s].className = s < i ? "vu" : "";
-      seg.children[s].style.backgroundColor = s === i ? coul : "";
-    }
+    // Où on en est dans la série de titres
+    $("actu-compteur").textContent = (i + 1) + " / " + n;
   }
 
   function fondu(maj) {
