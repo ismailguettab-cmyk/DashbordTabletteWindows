@@ -19,12 +19,11 @@ window.CONFIG = {
   majActu: 60,       // minutes entre deux téléchargements des actualités
   majMeteo: 15,      // minutes entre deux mises à jour de la météo
 
-  // Apparence : "sombre" (noir, le plus économe) ou "design" (bleu clair et lumineux).
-  // Sur la tablette, un double appui sur l'écran passe de l'un à l'autre (le choix est retenu).
+  // Apparence : "design" (fond bleu vivant) ou "sombre" (noir, le plus économe).
   theme: "design",
 
-  // Fond animé du thème design : ciel qui suit l'heure, lumières qui dérivent,
-  // et pluie, neige, soleil, nuages ou étoiles selon la météo. false pour un fond fixe.
+  // Fond vivant du thème design : de grandes nappes de couleur floues qui dérivent lentement.
+  // false pour un fond bleu fixe.
   fondAnime: true,
 
   // Mode nuit : seule l'heure reste affichée, rien ne se télécharge.

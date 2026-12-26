@@ -11,18 +11,9 @@ Un écran d'ambiance pensé pour le paysage et lisible de loin, sans encadrés :
 - **Ensuite** : les **5 prochains jours** en colonnes, avec l'icône du ciel, le max et le min.
 - **En bas** : l'**actualité** sur une ligne (franceinfo et Le Monde) : une vignette, la source, le titre et un compteur. Un nouveau titre apparaît toutes les 20 secondes ; les actualités sont téléchargées une fois par heure.
 
-Le thème design a un **fond vivant, piloté par la vraie météo** :
+Le thème design a un **fond vivant** : un dégradé bleu et quatre grandes nappes de couleur très floues qui dérivent lentement et se mélangent. Une nappe devient dorée quand il fait beau, plus grise quand le ciel est couvert, et le tout passe à un bleu plus profond et violet la nuit (selon la vraie hauteur du soleil à Lyon). Le fond se fige quand la page est cachée et disparaît en mode nuit ; `fondAnime: false` dans la config le coupe.
 
-- **Le ciel réel de Lyon** : ses couleurs suivent la vraie hauteur du soleil, calculée minute par minute (nuit, heure bleue, crépuscule rosé, lever et coucher orangés, heure dorée, plein jour). Il se ternit quand le ciel est couvert. La nuit, la lune apparaît avec sa vraie phase du jour, et les étoiles si le ciel est dégagé.
-- **Le vrai vent** : les particules et les nuages traversent l'écran dans la direction et à la vitesse réelles du vent (nord en haut, est à droite). Plus il souffle, plus elles vont vite et s'étirent en traînées. Le nombre de nuages suit la couverture nuageuse, la pluie penche avec le vent et sa densité suit les millimètres prévus.
-
-Pour essayer sans attendre : `?heure=17:10` montre le ciel de cette heure-là, et `?vent=40&dir=270&nuages=80&pluie=3` simule un vent de 40 km/h venant de l'ouest, un ciel couvert à 80 % et 3 mm de pluie.
-
-S'y ajoutent des lumières colorées et des voiles d'aurore, et selon la météo s'ajoutent un halo de soleil, des nuages qui passent, de la pluie, des flocons, des étoiles ou des éclairs. Il s'arrête la nuit et quand la page est cachée ; `fondAnime: false` dans la config le coupe.
-
-Deux apparences au choix : **design** (bleu clair et lumineux) et **sombre** (noir, la plus économe). Un **double appui** sur l'écran passe de l'une à l'autre ; le choix est retenu. Le mode nuit repasse toujours en noir.
-
-La page se recharge aussi entièrement toute seule toutes les 60 minutes (réglable), sauf la nuit.
+L'apparence se choisit dans la config : **design** (bleu) ou **sombre** (noir, la plus économe). Pour essayer : `?theme=sombre`, ou `?heure=21:30` pour voir le fond de nuit.
 
 ## Ce qui économise la batterie
 

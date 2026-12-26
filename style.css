@@ -318,10 +318,11 @@ body.theme-design {
 .theme-design .ic .nu, .theme-design .ic .lu, .theme-design .ic .ne { fill: #f0f5fb; }
 .theme-design .ic .nu2 { fill: #a9c3e3; }
 
-/* ---------- Fond animé (thème design) ----------
-   Uniquement des déplacements et fondus, que même Internet Explorer 11 confie à la carte graphique.
-   Couches : ciel selon l'heure, taches lumineuses qui dérivent, puis selon la météo :
-   halo de soleil, nuages, pluie, neige, étoiles, éclairs. */
+/* ---------- Fond vivant (thème design) ----------
+   Un dégradé bleu, et quatre grandes nappes de couleur aux bords très flous qui dérivent
+   lentement et se mélangent. Les bords flous viennent de dégradés radiaux (le flou CSS
+   n'existe pas sur Internet Explorer) ; le mouvement n'utilise que des déplacements,
+   que même la Surface confie à sa carte graphique. */
 
 .ecran { position: relative; z-index: 1; }
 .statut { z-index: 2; }
@@ -337,217 +338,68 @@ html:not(.theme-design) .fond, html.nuit .fond { display: none; }
 html.pause .fond * { animation-play-state: paused; }
 .fond div { position: absolute; }
 
-/* Ciel réel : un seul calque dont le script calcule les couleurs selon la vraie hauteur du soleil */
-.ciel-reel {
+/* Le dégradé de base : toujours bleu, plus profond la nuit (jamais noir) */
+.base {
   top: 0; right: 0; bottom: 0; left: 0;
-  background: linear-gradient(to bottom, #3a72b5 0%, #4a85c6 55%, #5b92cc 100%);
+  background: linear-gradient(160deg, #2f6cb3 0%, #2558a0 50%, #1d4888 100%);
 }
-/* La nuit, les grandes lumières colorées se font plus discrètes */
-.tache, .voile { opacity: .6; } /* assez présentes pour vivre, sans délaver le ciel */
-html.ciel-nuit .tache, html.ciel-nuit .voile { opacity: .4; }
+html.ciel-nuit .base { background: linear-gradient(160deg, #23407e 0%, #1c3470 50%, #182b5e 100%); }
 
-/* La lune, avec sa vraie phase, en haut à droite les nuits pas trop couvertes */
-.lune-ciel {
-  display: none;
-  right: 8vw; top: 11vh;
-  width: 9vh; height: 9vh;
-  border-radius: 50%;
-  box-shadow: 0 0 6vh 1vh rgba(240, 240, 255, .18);
-  animation: lueur 6s ease-in-out infinite alternate;
+/* Les nappes : grandes, très floues, elles traversent une bonne partie de l'écran */
+.nappe { border-radius: 50%; }
+.n1 {
+  width: 75vw; height: 75vw; left: -25vw; top: -40vw;
+  background: radial-gradient(circle, rgba(80, 200, 255, .75) 0%, rgba(80, 200, 255, .3) 35%, rgba(80, 200, 255, 0) 70%);
+  animation: nappe1 28s ease-in-out infinite alternate;
 }
-.lune-ciel svg { width: 100%; height: 100%; }
-html.ciel-lune .lune-ciel { display: block; }
-@keyframes lueur {
-  from { opacity: .85; }
-  to { opacity: 1; }
+.n2 {
+  width: 70vw; height: 70vw; right: -25vw; bottom: -45vw;
+  background: radial-gradient(circle, rgba(60, 225, 200, .6) 0%, rgba(60, 225, 200, .22) 35%, rgba(60, 225, 200, 0) 70%);
+  animation: nappe2 34s ease-in-out infinite alternate;
 }
-
-/* Grandes taches de lumière colorées qui se déplacent nettement (cycles de 20 à 35 s) */
-.tache { border-radius: 50%; }
-.t1 {
-  width: 70vw; height: 70vw; left: -20vw; top: -35vw;
-  background: radial-gradient(circle, rgba(140, 215, 255, .75) 0%, rgba(140, 215, 255, .25) 40%, rgba(140, 215, 255, 0) 68%);
-  animation: derive1 26s ease-in-out infinite alternate;
+.n3 {
+  width: 60vw; height: 60vw; left: 25vw; top: 5vh;
+  background: radial-gradient(circle, rgba(130, 120, 255, .6) 0%, rgba(130, 120, 255, .22) 35%, rgba(130, 120, 255, 0) 70%);
+  animation: nappe3 24s ease-in-out infinite alternate;
 }
-.t2 {
-  width: 65vw; height: 65vw; right: -22vw; bottom: -38vw;
-  background: radial-gradient(circle, rgba(90, 235, 220, .6) 0%, rgba(90, 235, 220, .2) 40%, rgba(90, 235, 220, 0) 68%);
-  animation: derive2 32s ease-in-out infinite alternate;
+.n4 {
+  width: 55vw; height: 55vw; left: -15vw; bottom: -30vw;
+  background: radial-gradient(circle, rgba(110, 160, 255, .65) 0%, rgba(110, 160, 255, .24) 35%, rgba(110, 160, 255, 0) 70%);
+  animation: nappe4 30s ease-in-out infinite alternate;
 }
-.t3 {
-  width: 50vw; height: 50vw; left: 28vw; top: 10vh;
-  background: radial-gradient(circle, rgba(170, 150, 255, .55) 0%, rgba(170, 150, 255, .18) 40%, rgba(170, 150, 255, 0) 68%);
-  animation: derive3 22s ease-in-out infinite alternate;
-}
-.t4 {
-  width: 45vw; height: 45vw; left: -10vw; bottom: -25vw;
-  background: radial-gradient(circle, rgba(255, 190, 220, .4) 0%, rgba(255, 190, 220, .12) 40%, rgba(255, 190, 220, 0) 68%);
-  animation: derive4 30s ease-in-out infinite alternate;
-}
-.t5 {
-  width: 40vw; height: 40vw; right: 5vw; top: -15vw;
-  background: radial-gradient(circle, rgba(120, 170, 255, .6) 0%, rgba(120, 170, 255, .2) 40%, rgba(120, 170, 255, 0) 68%);
-  animation: derive5 24s ease-in-out infinite alternate;
-}
-@keyframes derive1 {
+@keyframes nappe1 {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(30vw, 18vh) scale(1.2); }
-  100% { transform: translate(10vw, 40vh) scale(.9); }
+  50% { transform: translate(35vw, 22vh) scale(1.2); }
+  100% { transform: translate(60vw, 45vh) scale(.9); }
 }
-@keyframes derive2 {
+@keyframes nappe2 {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-28vw, -20vh) scale(1.15); }
-  100% { transform: translate(-45vw, 5vh) scale(1.25); }
+  50% { transform: translate(-30vw, -25vh) scale(1.15); }
+  100% { transform: translate(-55vw, -5vh) scale(1.25); }
 }
-@keyframes derive3 {
+@keyframes nappe3 {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-25vw, 25vh) scale(1.3); }
-  100% { transform: translate(20vw, -15vh) scale(.85); }
+  50% { transform: translate(-30vw, 25vh) scale(1.3); }
+  100% { transform: translate(20vw, -20vh) scale(.85); }
 }
-@keyframes derive4 {
+@keyframes nappe4 {
   0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(35vw, -25vh) scale(1.25); }
-  100% { transform: translate(60vw, 5vh) scale(.9); }
-}
-@keyframes derive5 {
-  0% { transform: translate(0, 0) scale(1); }
-  50% { transform: translate(-40vw, 30vh) scale(.85); }
-  100% { transform: translate(-15vw, 55vh) scale(1.2); }
+  50% { transform: translate(40vw, -30vh) scale(1.2); }
+  100% { transform: translate(70vw, 0) scale(.9); }
 }
 
-/* Deux voiles de lumière en diagonale qui balaient lentement l'écran, comme une aurore */
-.voile {
-  top: -50vh; left: -20vw;
-  width: 140vw; height: 45vh;
-  background: linear-gradient(to bottom, rgba(180, 230, 255, 0) 0%, rgba(180, 230, 255, .22) 50%, rgba(180, 230, 255, 0) 100%);
-  transform: rotate(-18deg);
+/* Teintes selon le temps : une nappe dorée quand il fait beau le jour… */
+html.meteo-clair .n3, html.meteo-partiel .n3 {
+  background: radial-gradient(circle, rgba(255, 200, 120, .5) 0%, rgba(255, 200, 120, .18) 35%, rgba(255, 200, 120, 0) 70%);
 }
-.v1 { animation: balaye 18s ease-in-out infinite alternate; }
-.v2 {
-  background: linear-gradient(to bottom, rgba(150, 255, 230, 0) 0%, rgba(150, 255, 230, .16) 50%, rgba(150, 255, 230, 0) 100%);
-  animation: balaye2 23s ease-in-out infinite alternate;
+/* … des nappes plus grises par temps couvert, pluie, neige ou brouillard */
+html.meteo-couvert .n2, html.meteo-brouillard .n2, html.meteo-bruine .n2,
+html.meteo-pluie .n2, html.meteo-orage .n2, html.meteo-neige .n2 {
+  background: radial-gradient(circle, rgba(170, 195, 225, .5) 0%, rgba(170, 195, 225, .18) 35%, rgba(170, 195, 225, 0) 70%);
 }
-@keyframes balaye {
-  from { transform: translate(0, 0) rotate(-18deg); }
-  to { transform: translate(-10vw, 110vh) rotate(-8deg); }
-}
-@keyframes balaye2 {
-  from { transform: translate(-15vw, 120vh) rotate(-24deg); }
-  to { transform: translate(5vw, 10vh) rotate(-12deg); }
-}
-
-/* Le vent réel : de grands calques (plus grands que l'écran) que le script tourne dans le sens
-   du vent ; particules et nuages les traversent de gauche à droite, à la vitesse du vent */
-.flux {
-  left: 50%; top: 50%;
-  width: 220vw; height: 220vw;
-  margin: -110vw 0 0 -110vw;
-  transition: transform 4s ease;
-}
-.poussiere {
-  left: 0;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, .3) 35%, rgba(255, 255, 255, 0) 70%);
-  animation: souffle 20s linear infinite;
-}
-@keyframes souffle {
-  from { transform: translateX(-10vw); }
-  to { transform: translateX(225vw); }
-}
-
-/* Les couches météo ne s'affichent (et ne s'animent) que si le temps s'y prête */
-.halo, .pluie, .neige, .etoiles, .eclair { display: none; }
-
-/* Soleil : un halo chaud qui respire, en haut à droite */
-html.ciel-soleil .halo { display: block; }
-.halo {
-  width: 70vw; height: 70vw; right: -22vw; top: -32vw;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 220, 150, .6) 0%, rgba(255, 216, 140, .22) 35%, rgba(255, 216, 140, 0) 68%);
-  animation: respire 9s ease-in-out infinite alternate;
-}
-@keyframes respire {
-  from { transform: scale(1); opacity: .7; }
-  to { transform: scale(1.15); opacity: 1; }
-}
-
-/* Nuages : grandes formes floues qui traversent l'écran */
-.neige, .etoiles { top: 0; right: 0; bottom: 0; left: 0; }
-/* La pluie déborde de l'écran pour pouvoir pencher avec le vent sans laisser de coin vide */
-.pluie { top: -25%; right: -25%; bottom: -25%; left: -25%; transition: transform 4s ease; }
-.nuage {
-  left: 0;
-  width: 65vw; height: 30vh;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .1) 40%, rgba(255, 255, 255, 0) 70%);
-  animation: passe 70s linear infinite;
-}
-/* Nuages : leur nombre suit la couverture nuageuse réelle (géré par le script) */
-html.meteo-brouillard .nuage { height: 45vh; background: radial-gradient(ellipse at center, rgba(255, 255, 255, .24) 0%, rgba(255, 255, 255, 0) 70%); }
-@keyframes passe {
-  from { transform: translateX(-70vw); }
-  to { transform: translateX(225vw); }
-}
-
-/* Pluie : fines traînées qui tombent en biais */
-html.meteo-bruine .pluie, html.meteo-pluie .pluie, html.meteo-orage .pluie { display: block; }
-html.meteo-bruine .goutte:nth-child(2n) { display: none; }
-.goutte {
-  top: 0;
-  width: 2px; height: 9vh;
-  background: linear-gradient(to bottom, rgba(220, 236, 255, 0), rgba(220, 236, 255, .75));
-  animation: tombe 1.2s linear infinite;
-}
-@keyframes tombe {
-  from { transform: translate(0, -15vh); }
-  to { transform: translate(0, 165vh); }
-}
-
-/* Neige : flocons qui descendent en se balançant */
-html.meteo-neige .neige { display: block; }
-.flocon {
-  top: 0;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .8);
-  animation: flocon 12s linear infinite;
-}
-@keyframes flocon {
-  0% { transform: translate(0, -5vh); }
-  25% { transform: translate(2vw, 22vh); }
-  50% { transform: translate(-1vw, 50vh); }
-  75% { transform: translate(2vw, 77vh); }
-  100% { transform: translate(0, 105vh); }
-}
-
-/* Étoiles : la nuit par temps dégagé, elles scintillent doucement */
-html.ciel-etoiles .etoiles { display: block; }
-.etoile {
-  width: 3px; height: 3px;
-  border-radius: 50%;
-  background: #fff;
-  animation: scintille 4s ease-in-out infinite alternate;
-}
-@keyframes scintille {
-  from { opacity: .15; }
-  to { opacity: .9; }
-}
-
-/* Orage : un éclair discret toutes les quinze secondes environ */
-html.meteo-orage .eclair { display: block; }
-.eclair {
-  top: 0; right: 0; bottom: 0; left: 0;
-  background: #fff;
-  opacity: 0;
-  animation: flash 15s linear infinite;
-}
-@keyframes flash {
-  0%, 92%, 100% { opacity: 0; }
-  93% { opacity: .3; }
-  94% { opacity: 0; }
-  95.5% { opacity: .2; }
-  96.5% { opacity: 0; }
-}
+/* La nuit : violet et indigo, plus doux */
+html.ciel-nuit .n1 { background: radial-gradient(circle, rgba(90, 130, 255, .6) 0%, rgba(90, 130, 255, .22) 35%, rgba(90, 130, 255, 0) 70%); }
+html.ciel-nuit .n3 { background: radial-gradient(circle, rgba(160, 110, 255, .5) 0%, rgba(160, 110, 255, .18) 35%, rgba(160, 110, 255, 0) 70%); }
 
 /* ---------- Mode nuit : seule l'heure reste, très atténuée, sur fond noir ---------- */
 
