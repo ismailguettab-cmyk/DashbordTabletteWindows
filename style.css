@@ -102,6 +102,13 @@ body {
   from { opacity: 0; transform: translateY(-.12em); }
 }
 .deux-points { display: inline-block; opacity: .55; transform: translateY(-.06em); }
+/* Les deux points de l'heure battent doucement, une fois par seconde */
+.deux-points { animation: clignote 2s ease-in-out infinite; }
+@keyframes clignote {
+  0%, 100% { opacity: .9; }
+  50% { opacity: .15; }
+}
+html.pause .deux-points { animation-play-state: paused; }
 
 .separateur {
   -ms-flex: none;
